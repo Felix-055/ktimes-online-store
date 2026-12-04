@@ -9,7 +9,7 @@
     "start": "node backend/server.js",
     "start:next": "next start",
     "server": "node backend/server.js",
-    "test": "node --test backend/test/*.test.js",
+    "test": "node --test backend/*.test.js",
     "typecheck": "tsc --noEmit"
   },
   "keywords": [],

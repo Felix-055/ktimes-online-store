@@ -13,6 +13,7 @@ const crypto = require('crypto');
 const dotenv = require('dotenv');
 const jwt = require('jsonwebtoken');
 const nodemailer = require('nodemailer');
+const { getDefaultFirestoreOrderRepository } = require('./firestoreOrderRepository');
 
 dotenv.config({ path: path.join(__dirname, '.env') });
 
@@ -41,7 +42,7 @@ app.use(cors({
 app.use(express.json({
   limit: '7mb',
   verify(req, res, buffer) {
-    if (req.originalUrl.startsWith('/api/payments/moolre/callback')) {
+    if (req.originalUrl.startsWith('/api/payments/paystack/webhook')) {
       req.rawBody = Buffer.from(buffer);
     }
   }
@@ -234,12 +235,12 @@ const PAYMENT_COUPONS = Object.freeze({
 
 function normalizePaymentItems(items) {
   return items.map(item => ({
-    id: Number(item.id),
-    name: String(item.name || ''),
-    quantity: Number(item.quantity),
-    unit_amount: Number(item.unit_amount),
-    size: String(item.size || ''),
-    color: String(item.color || '')
+    id: Number(item && item.id),
+    name: String(item && item.name || ''),
+    quantity: Number(item && item.quantity),
+    unit_amount: Number(item && item.unit_amount),
+    size: String(item && item.size || ''),
+    color: String(item && item.color || '')
   }));
 }
 
@@ -260,6 +261,7 @@ function createPaymentSignature(secret, { orderId, email, amount, currency, subt
 
 function paymentSignatureMatches(secret, metadata, amount, currency) {
   if (!metadata || !Array.isArray(metadata.items) || !metadata.items.length ||
+    !metadata.items.every(item => item && typeof item === 'object' && !Array.isArray(item)) ||
     typeof metadata.checkout_signature !== 'string' ||
     !/^[a-f0-9]{64}$/i.test(metadata.checkout_signature)) {
     return false;
@@ -281,53 +283,115 @@ function paymentSignatureMatches(secret, metadata, amount, currency) {
     crypto.timingSafeEqual(actualBuffer, expectedBuffer);
 }
 
-function createMoolreReference(secret, amount) {
-  const orderId = crypto.randomBytes(12).toString('hex');
-  const amountBase36 = amount.toString(36);
-  const signature = crypto.createHmac('sha256', secret)
-    .update(`${orderId}.${amount}`)
+function hasPaymentOrderStorage() {
+  return Boolean(app.locals.paymentOrderRepository ||
+    process.env.FIREBASE_PROJECT_ID ||
+    process.env.GOOGLE_CLOUD_PROJECT ||
+    process.env.GCLOUD_PROJECT ||
+    process.env.GCP_PROJECT);
+}
+
+let paymentOrderStorageHealth = { checkedAt: 0, available: false };
+
+async function isPaymentOrderStorageAvailable() {
+  if (app.locals.paymentOrderRepository) return true;
+  if (!hasPaymentOrderStorage()) return false;
+  if (Date.now() - paymentOrderStorageHealth.checkedAt < 30000) {
+    return paymentOrderStorageHealth.available;
+  }
+
+  try {
+    const repository = getPaymentOrderRepository();
+    if (typeof repository.checkAvailability !== 'function') {
+      throw new Error('The configured order repository has no readiness check.');
+    }
+    await repository.checkAvailability();
+    paymentOrderStorageHealth = { checkedAt: Date.now(), available: true };
+    return true;
+  } catch (error) {
+    console.error('Payment order storage readiness check failed:', error.message);
+    paymentOrderStorageHealth = { checkedAt: Date.now(), available: false };
+    return false;
+  }
+}
+
+function getPaymentOrderRepository() {
+  return app.locals.paymentOrderRepository || getDefaultFirestoreOrderRepository();
+}
+
+function safeHexEqual(expected, actual) {
+  if (!/^[a-f0-9]+$/i.test(actual || '') || actual.length !== expected.length) return false;
+  const expectedBuffer = Buffer.from(expected, 'hex');
+  const actualBuffer = Buffer.from(actual, 'hex');
+  return expectedBuffer.length === actualBuffer.length &&
+    crypto.timingSafeEqual(expectedBuffer, actualBuffer);
+}
+
+function verifyPaystackWebhookSignature(req) {
+  if (!Buffer.isBuffer(req.rawBody)) return false;
+
+  const signedHeader = req.get('Paystack-Signature');
+  const webhookSecret = process.env.PAYSTACK_WEBHOOK_SECRET;
+  if (signedHeader && webhookSecret) {
+    const parts = signedHeader.split(',').map(part => part.trim());
+    const timestamps = parts.filter(part => part.startsWith('t='));
+    const timestamp = timestamps.length === 1 ? timestamps[0].slice(2) : '';
+    if (/^\d+$/.test(timestamp) &&
+      Math.abs(Date.now() / 1000 - Number(timestamp)) <= 300) {
+      const expected = crypto.createHmac('sha512', webhookSecret)
+        .update(`${timestamp}.`)
+        .update(req.rawBody)
+        .digest('hex');
+      const validSignature = parts
+        .filter(part => part.startsWith('v1='))
+        .some(part => {
+          const value = part.slice(3);
+          const separator = value.indexOf(':');
+          if (separator <= 0 || !/^whk_[A-Za-z0-9_-]+$/.test(value.slice(0, separator))) return false;
+          return safeHexEqual(expected, value.slice(separator + 1));
+        });
+      if (validSignature) return true;
+    }
+  }
+
+  const legacySignature = req.get('x-paystack-signature');
+  const secretKey = process.env.PAYSTACK_SECRET_KEY;
+  if (!secretKey || !/^[a-f0-9]{128}$/i.test(legacySignature || '')) return false;
+  const legacyExpected = crypto.createHmac('sha512', secretKey)
+    .update(req.rawBody)
     .digest('hex');
-  return `${orderId}.${amountBase36}.${signature}`;
+  return safeHexEqual(legacyExpected, legacySignature);
 }
 
-function parseMoolreReference(reference, secret) {
-  if (typeof reference !== 'string') return null;
-  const match = reference.match(/^([a-f0-9]{24})\.([0-9a-z]+)\.([a-f0-9]{64})$/i);
-  if (!match) return null;
-  const amount = Number.parseInt(match[2], 36);
-  if (!Number.isSafeInteger(amount) || amount < 100) return null;
-  const expected = crypto.createHmac('sha256', secret)
-    .update(`${match[1]}.${amount}`)
-    .digest();
-  const actual = Buffer.from(match[3], 'hex');
-  if (actual.length !== expected.length || !crypto.timingSafeEqual(actual, expected)) return null;
-  return { orderId: match[1], amount };
-}
+function transactionMatchesOrder(secret, order, transaction, reference) {
+  const metadata = transaction && transaction.metadata;
+  if (!order || !metadata || !Array.isArray(metadata.items) ||
+    !metadata.items.every(item => item && typeof item === 'object' && !Array.isArray(item)) ||
+    !Array.isArray(order.items) ||
+    !Number.isSafeInteger(Number(transaction.amount)) ||
+    transaction.reference !== reference ||
+    transaction.status !== 'success' ||
+    Number(transaction.amount) !== order.amount ||
+    transaction.currency !== 'GHS' ||
+    order.currency !== 'GHS' ||
+    transaction.channel !== 'mobile_money' ||
+    metadata.store !== 'KTIMES_COLLECTIONS' ||
+    metadata.order_id !== order.orderId ||
+    typeof metadata.checkout_email !== 'string' ||
+    metadata.checkout_email.trim().toLowerCase() !== order.email ||
+    Number(metadata.subtotal) !== order.subtotal ||
+    Number(metadata.discount) !== order.discount ||
+    Number(metadata.delivery) !== order.delivery ||
+    (metadata.coupon || null) !== (order.coupon || null) ||
+    JSON.stringify(normalizePaymentItems(metadata.items)) !== JSON.stringify(order.items) ||
+    !paymentSignatureMatches(secret, metadata, transaction.amount, transaction.currency)) {
+    return false;
+  }
 
-function ghsAmountToMinorUnits(value) {
-  if (typeof value !== 'string' && typeof value !== 'number') return null;
-  const amount = String(value).trim();
-  const match = amount.match(/^(\d+)(?:\.(\d{1,2}))?$/);
-  if (!match) return null;
-  const minor = Number(match[1]) * 100 + Number((match[2] || '').padEnd(2, '0') || 0);
-  return Number.isSafeInteger(minor) ? minor : null;
-}
-
-function verifyMoolreCallbackSignature(rawBody, signatureHeader, secret) {
-  if (!Buffer.isBuffer(rawBody) || typeof signatureHeader !== 'string') return false;
-  const parts = Object.fromEntries(
-    signatureHeader.split(',').map(part => part.trim().split('=', 2))
-  );
-  const timestamp = parts.t;
-  const signature = parts.v1;
-  if (!/^\d+$/.test(timestamp || '') || !/^[a-f0-9]{64}$/i.test(signature || '')) return false;
-  if (Math.abs(Date.now() / 1000 - Number(timestamp)) > 300) return false;
-  const expected = crypto.createHmac('sha256', secret)
-    .update(`${timestamp}.`)
-    .update(rawBody)
-    .digest();
-  const actual = Buffer.from(signature, 'hex');
-  return actual.length === expected.length && crypto.timingSafeEqual(actual, expected);
+  const customerEmail = transaction.customer && typeof transaction.customer.email === 'string'
+    ? transaction.customer.email.trim().toLowerCase()
+    : '';
+  return !customerEmail || customerEmail === order.email;
 }
 
 function quoteCheckout(items, couponInput) {
@@ -418,8 +482,7 @@ app.get('/', (req, res) => {
       products: 'GET /api/products',
       singleProduct: 'GET /api/products/:id',
       categories: 'GET /api/categories',
-      newsletter: 'POST /api/newsletter',
-      orders: 'POST /api/orders'
+      newsletter: 'POST /api/newsletter'
     }
   });
 });
@@ -553,48 +616,12 @@ app.post('/api/newsletter', (req, res) => {
 });
 
 // -------------------------------------------------------------
-// 6. POST /api/orders (Submit checkout order / reserve items)
-// -------------------------------------------------------------
-app.post('/api/orders', (req, res) => {
-  try {
-    const { items, customer, paymentMethod, coupon } = req.body;
-
-    if (!items || !Array.isArray(items) || items.length === 0) {
-      return res.status(400).json({
-        success: false,
-        message: 'Order must contain at least one item'
-      });
-    }
-
-    const orderId = 'KT-' + Math.floor(100000 + Math.random() * 900000);
-    const subtotal = items.reduce((sum, item) => sum + (item.price * item.quantity), 0);
-    const delivery = 'Arranged and paid directly between customer and courier';
-    const total = subtotal;
-
-    res.status(201).json({
-      success: true,
-      message: 'Order placed successfully',
-      data: {
-        orderId,
-        itemsCount: items.length,
-        subtotal: `GH₵ ${subtotal.toFixed(2)}`,
-        delivery,
-        total: `GH₵ ${total.toFixed(2)}`,
-        status: 'Pending Dispatch / Payment Confirmation',
-        whatsappSupport: 'https://wa.me/233557584205'
-      }
-    });
-  } catch (err) {
-    res.status(500).json({ success: false, message: 'Failed to process order' });
-  }
-});
-
-// -------------------------------------------------------------
 // 7. AUTH — passwordless email codes
 // -------------------------------------------------------------
-const JWT_SECRET = process.env.JWT_SECRET ||
-  (process.env.NODE_ENV === 'production' ? '' : 'ktimes-local-dev-secret');
-if (!JWT_SECRET) throw new Error('Set JWT_SECRET before starting the API in production.');
+const JWT_SECRET = process.env.JWT_SECRET;
+if (!JWT_SECRET || Buffer.byteLength(JWT_SECRET, 'utf8') < 32) {
+  throw new Error('Set JWT_SECRET to a random value of at least 32 bytes before starting the API.');
+}
 const OTP_HASH_SECRET = process.env.OTP_HASH_SECRET || JWT_SECRET;
 const OTP_TTL_MS = 5 * 60 * 1000;
 const SESSION_TTL_SECONDS = 14 * 24 * 60 * 60;
@@ -1176,20 +1203,48 @@ app.post('/api/auth/logout', (req, res) => {
 // 8. PAYSTACK — Mobile Money
 // -------------------------------------------------------------
 
-app.get('/api/payments/config', (req, res) => {
+async function requestPaystackTransaction(reference) {
+  const secret = process.env.PAYSTACK_SECRET_KEY;
+  if (!secret) return { error: { status: 503, message: 'Paystack secret key is not configured.' } };
+
+  const paystackFetch = app.locals.paystackFetch || globalThis.fetch;
+  if (typeof paystackFetch !== 'function') throw new Error('Fetch is unavailable in this Node runtime.');
+  const response = await paystackFetch(
+    `https://api.paystack.co/transaction/verify/${encodeURIComponent(reference)}`,
+    { headers: { Authorization: `Bearer ${secret}` } }
+  );
+  const data = await response.json();
+  if (!response.ok || !data.status || !data.data) {
+    return { error: { status: 502, message: data.message || 'Paystack verification is unavailable.' } };
+  }
+  return { transaction: data.data };
+}
+
+app.get('/api/payments/config', async (req, res) => {
+  const secret = process.env.PAYSTACK_SECRET_KEY || '';
+  const publicKey = process.env.PAYSTACK_PUBLIC_KEY || '';
+  const liveKeys = secret.startsWith('sk_live_') &&
+    (!publicKey || publicKey.startsWith('pk_live_'));
+  const ready = Boolean(secret) &&
+    await isPaymentOrderStorageAvailable() &&
+    (process.env.NODE_ENV !== 'production' || liveKeys);
   res.json({
     success: true,
     currency: 'GHS',
-    publicKey: process.env.PAYSTACK_PUBLIC_KEY || '',
+    publicKey,
     channels: ['mobile_money'],
-    ready: Boolean(process.env.PAYSTACK_SECRET_KEY),
+    mode: secret.startsWith('sk_live_') ? 'live' : secret.startsWith('sk_test_') ? 'test' : 'unconfigured',
+    ready,
     providers: {
-      paystack: { ready: Boolean(process.env.PAYSTACK_SECRET_KEY) }
+      paystack: { ready }
     }
   });
 });
 
 app.post('/api/payments/initialize', async (req, res) => {
+  let orderRepository;
+  let orderId;
+  let orderCreated = false;
   try {
     const secret = process.env.PAYSTACK_SECRET_KEY;
     if (!secret) {
@@ -1198,9 +1253,26 @@ app.post('/api/payments/initialize', async (req, res) => {
         message: 'Paystack payments are not configured yet. Please contact the store.'
       });
     }
+    if (process.env.NODE_ENV === 'production' &&
+      (!secret.startsWith('sk_live_') ||
+        (process.env.PAYSTACK_PUBLIC_KEY && !process.env.PAYSTACK_PUBLIC_KEY.startsWith('pk_live_')))) {
+      return res.status(503).json({
+        success: false,
+        message: 'Live Paystack keys are required for production checkout.'
+      });
+    }
+    if (!hasPaymentOrderStorage()) {
+      return res.status(503).json({
+        success: false,
+        message: 'Durable payment order storage is not configured. Please contact the store.'
+      });
+    }
 
-    const email = typeof req.body.email === 'string' ? req.body.email.trim().toLowerCase() : '';
-    const { channel, items, coupon } = req.body;
+    const body = req.body && typeof req.body === 'object' && !Array.isArray(req.body)
+      ? req.body
+      : {};
+    const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
+    const { channel, items, coupon } = body;
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       return res.status(400).json({ success: false, message: 'A valid email is required for the Paystack receipt.' });
     }
@@ -1235,8 +1307,25 @@ app.post('/api/payments/initialize', async (req, res) => {
       (parsedCallback.protocol !== 'https:' && parsedCallback.protocol !== 'http:')) {
       return res.status(503).json({ success: false, message: 'The payment return URL must use HTTPS in production.' });
     }
+    if (!allowedOrigins.includes(parsedCallback.origin)) {
+      return res.status(503).json({ success: false, message: 'The payment return URL is not an allowed storefront origin.' });
+    }
 
-    const orderId = crypto.randomBytes(16).toString('hex');
+    orderId = crypto.randomBytes(16).toString('hex');
+    orderRepository = getPaymentOrderRepository();
+    await orderRepository.createPendingOrder({
+      orderId,
+      email,
+      amount: quote.amount,
+      currency: 'GHS',
+      subtotal: quote.subtotal,
+      discount: quote.discount,
+      delivery: quote.delivery,
+      coupon: quote.coupon,
+      items: quote.items
+    });
+    orderCreated = true;
+
     const metadata = {
       store: 'KTIMES_COLLECTIONS',
       order_id: orderId,
@@ -1281,20 +1370,43 @@ app.post('/api/payments/initialize', async (req, res) => {
     if (!paystackRes.ok || !data.status || !data.data ||
       typeof data.data.authorization_url !== 'string' ||
       typeof data.data.reference !== 'string') {
-      return res.status(400).json({ success: false, message: data.message || 'Paystack could not start this payment.' });
+      await orderRepository.markInitializationFailed(orderId);
+      return res.status(502).json({ success: false, message: data.message || 'Paystack could not start this payment.' });
     }
+    const checkoutUrl = new URL(data.data.authorization_url);
+    if (checkoutUrl.protocol !== 'https:' ||
+      !/(^|\.)paystack\.com$/i.test(checkoutUrl.hostname) ||
+      !/^[A-Za-z0-9._-]{8,100}$/.test(data.data.reference)) {
+      await orderRepository.markInitializationFailed(orderId);
+      return res.status(502).json({ success: false, message: 'Paystack returned an invalid checkout response.' });
+    }
+    await orderRepository.attachReference(orderId, data.data.reference);
 
     res.json({
       success: true,
-      authorization_url: data.data.authorization_url,
+      authorization_url: checkoutUrl.toString(),
       reference: data.data.reference,
       orderId,
       amount: quote.amount / 100,
       currency: 'GHS'
     });
   } catch (err) {
+    if (orderCreated && orderRepository && orderId) {
+      try {
+        await orderRepository.markInitializationFailed(orderId);
+      } catch (storageError) {
+        console.error('Could not update failed Paystack order initialization:', storageError.message);
+      }
+    }
+    if (!orderCreated) {
+      console.error('Paystack order storage failed:', err.message);
+      return res.status(503).json({
+        success: false,
+        message: 'Secure payment order storage is unavailable. Please contact the store.'
+      });
+    }
     console.error('Paystack initialize failed:', err.message);
-    res.status(500).json({ success: false, message: 'Could not reach Paystack.' });
+    res.status(502).json({ success: false, message: 'Could not start Paystack checkout.' });
   }
 });
 
@@ -1302,27 +1414,39 @@ app.get('/api/payments/verify/:reference', async (req, res) => {
   try {
     const secret = process.env.PAYSTACK_SECRET_KEY;
     if (!secret) return res.status(503).json({ success: false, message: 'Paystack secret key is not configured.' });
+    if (!hasPaymentOrderStorage()) {
+      return res.status(503).json({ success: false, message: 'Durable payment order storage is not configured.' });
+    }
 
     const reference = req.params.reference.trim();
     if (!/^[A-Za-z0-9._-]{8,100}$/.test(reference)) {
       return res.status(400).json({ success: false, message: 'The Paystack reference is invalid.' });
     }
 
-    const paystackFetch = app.locals.paystackFetch || globalThis.fetch;
-    if (typeof paystackFetch !== 'function') throw new Error('Fetch is unavailable in this Node runtime.');
-    const paystackRes = await paystackFetch(`https://api.paystack.co/transaction/verify/${encodeURIComponent(reference)}`, {
-      headers: { Authorization: `Bearer ${secret}` }
-    });
-    const data = await paystackRes.json();
-    if (!paystackRes.ok || !data.status || !data.data) {
-      return res.status(400).json({ success: false, message: data.message || 'Verification failed.' });
+    const repository = getPaymentOrderRepository();
+    const order = await repository.getByReference(reference);
+    if (!order) {
+      return res.status(404).json({ success: false, message: 'No pending order matches this Paystack reference.' });
+    }
+    const verification = await requestPaystackTransaction(reference);
+    if (verification.error) {
+      return res.status(verification.error.status).json({
+        success: false,
+        message: verification.error.message
+      });
     }
 
-    const transaction = data.data;
+    const transaction = verification.transaction;
     if (transaction.reference !== reference) {
-      return res.status(400).json({ success: false, message: 'The Paystack reference did not match.' });
+      return res.status(409).json({ success: false, message: 'The Paystack reference did not match.' });
     }
     if (transaction.status !== 'success') {
+      const state = transaction.status === 'failed'
+        ? 'failed'
+        : transaction.status === 'abandoned'
+          ? 'abandoned'
+          : 'pending';
+      await repository.recordPaymentResult(reference, state);
       return res.json({
         success: false,
         status: transaction.status,
@@ -1331,34 +1455,33 @@ app.get('/api/payments/verify/:reference', async (req, res) => {
       });
     }
 
-    const metadata = transaction.metadata || {};
-    const email = typeof metadata.checkout_email === 'string' ? metadata.checkout_email.trim().toLowerCase() : '';
-    const customerEmail = transaction.customer && typeof transaction.customer.email === 'string'
-      ? transaction.customer.email.trim().toLowerCase()
-      : '';
-    if (metadata.store !== 'KTIMES_COLLECTIONS' ||
-      !/^[a-f0-9]{32}$/i.test(metadata.order_id || '') ||
-      !Number.isSafeInteger(Number(transaction.amount)) ||
-      transaction.currency !== 'GHS' ||
-      transaction.channel !== 'mobile_money' ||
-      !email ||
-      (customerEmail && customerEmail !== email) ||
-      !paymentSignatureMatches(secret, metadata, transaction.amount, transaction.currency)) {
+    if (!transactionMatchesOrder(secret, order, transaction, reference)) {
+      await repository.recordPaymentResult(reference, 'review_required');
       return res.status(409).json({
         success: false,
         message: 'The payment could not be matched to this checkout. Contact the store before trying again.'
       });
     }
 
+    const updatedOrder = await repository.recordPaymentResult(reference, 'paid', {
+      transactionId: transaction.id,
+      amount: Number(transaction.amount),
+      currency: transaction.currency,
+      channel: transaction.channel
+    });
+    if (!updatedOrder || updatedOrder.status !== 'paid') {
+      return res.status(500).json({ success: false, message: 'Payment was verified but the order status could not be saved.' });
+    }
+
     res.json({
       success: true,
       status: transaction.status,
       reference: transaction.reference,
-      orderId: metadata.order_id,
+      orderId: order.orderId,
       amount: Number(transaction.amount) / 100,
       currency: transaction.currency,
       channel: transaction.channel,
-      items: normalizePaymentItems(metadata.items),
+      items: order.items,
       message: 'Payment confirmed.'
     });
   } catch (err) {
@@ -1367,237 +1490,55 @@ app.get('/api/payments/verify/:reference', async (req, res) => {
   }
 });
 
-app.post('/api/payments/moolre/initialize', async (req, res) => {
-  try {
-    const apiUser = process.env.MOOLRE_API_USER;
-    const publicKey = process.env.MOOLRE_API_PUBLIC_KEY;
-    const accountNumber = process.env.MOOLRE_ACCOUNT_NUMBER;
-    const businessEmail = typeof process.env.MOOLRE_BUSINESS_EMAIL === 'string'
-      ? process.env.MOOLRE_BUSINESS_EMAIL.trim()
-      : '';
-    const walletSecret = process.env.MOOLRE_WALLET_SECRET;
-    const baseUrl = (process.env.MOOLRE_API_BASE_URL || 'https://sandbox.moolre.com').replace(/\/+$/, '');
-    if (!apiUser || !publicKey || !accountNumber || !walletSecret ||
-      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(businessEmail) ||
-      !['https://sandbox.moolre.com', 'https://api.moolre.com'].includes(baseUrl)) {
-      return res.status(503).json({
-        success: false,
-        message: 'Moolre checkout is not configured. Set its sandbox credentials in backend/.env.'
-      });
-    }
-
-    const quote = quoteCheckout(req.body.items, req.body.coupon);
-    if (quote.error) return res.status(400).json({ success: false, message: quote.error });
-    const externalref = createMoolreReference(walletSecret, quote.amount);
-    const origin = req.get('origin');
-    let redirectUrl = '';
-    if (origin && allowedOrigins.includes(origin)) {
-      const redirect = new URL('/', origin);
-      redirect.searchParams.set('moolre_reference', externalref);
-      redirectUrl = redirect.toString();
-    } else if (process.env.MOOLRE_REDIRECT_URL) {
-      try {
-        const redirect = new URL(process.env.MOOLRE_REDIRECT_URL);
-        if ((process.env.NODE_ENV === 'production' && redirect.protocol !== 'https:') ||
-          !['https:', 'http:'].includes(redirect.protocol)) {
-          return res.status(503).json({
-            success: false,
-            message: 'The Moolre return URL must use HTTPS in production.'
-          });
-        }
-        redirect.searchParams.set('moolre_reference', externalref);
-        redirectUrl = redirect.toString();
-      } catch (error) {
-        return res.status(503).json({ success: false, message: 'The Moolre return URL is invalid.' });
-      }
-    }
-    if (!redirectUrl) {
-      return res.status(503).json({
-        success: false,
-        message: 'The Moolre return URL is not configured for this storefront.'
-      });
-    }
-
-    const callbackUrl = typeof process.env.MOOLRE_CALLBACK_URL === 'string'
-      ? process.env.MOOLRE_CALLBACK_URL.trim()
-      : '';
-    if (callbackUrl) {
-      let callback;
-      try {
-        callback = new URL(callbackUrl);
-      } catch (error) {
-        return res.status(503).json({ success: false, message: 'The Moolre callback URL is invalid.' });
-      }
-      if (callback.protocol !== 'https:') {
-        return res.status(503).json({
-          success: false,
-          message: 'The Moolre callback URL must use HTTPS.'
-        });
-      }
-    }
-
-    const payload = {
-      type: 1,
-      amount: (quote.amount / 100).toFixed(2),
-      currency: 'GHS',
-      accountnumber: accountNumber,
-      email: businessEmail,
-      externalref,
-      reusable: '0',
-      redirect: redirectUrl
-    };
-    if (callbackUrl) payload.callback = callbackUrl;
-
-    const moolreFetch = app.locals.moolreFetch || globalThis.fetch;
-    if (typeof moolreFetch !== 'function') throw new Error('Fetch is unavailable in this Node runtime.');
-    const moolreRes = await moolreFetch(`${baseUrl}/embed/link`, {
-      method: 'POST',
-      headers: {
-        'X-API-USER': apiUser,
-        'X-API-PUBKEY': publicKey,
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify(payload)
-    });
-    const data = await moolreRes.json();
-    const checkoutUrl = data && data.data && data.data.authorization_url;
-    let parsedCheckoutUrl;
-    try {
-      parsedCheckoutUrl = new URL(checkoutUrl);
-    } catch (error) {
-      parsedCheckoutUrl = null;
-    }
-    if (!moolreRes.ok || Number(data.status) !== 1 ||
-      !parsedCheckoutUrl || parsedCheckoutUrl.protocol !== 'https:' ||
-      parsedCheckoutUrl.hostname !== 'pos.moolre.com') {
-      return res.status(400).json({
-        success: false,
-        message: data.message || 'Moolre could not start this payment.'
-      });
-    }
-
-    res.json({
-      success: true,
-      authorization_url: parsedCheckoutUrl.toString(),
-      reference: externalref,
-      provider_reference: typeof data.data.reference === 'string' ? data.data.reference : '',
-      amount: quote.amount / 100,
-      currency: 'GHS'
-    });
-  } catch (err) {
-    console.error('Moolre initialize failed:', err.message);
-    res.status(500).json({ success: false, message: 'Could not reach Moolre.' });
+app.post('/api/payments/paystack/webhook', async (req, res) => {
+  if (!process.env.PAYSTACK_SECRET_KEY || !hasPaymentOrderStorage()) {
+    return res.sendStatus(503);
   }
-});
-
-app.get('/api/payments/moolre/verify/:reference', async (req, res) => {
-  try {
-    const apiUser = process.env.MOOLRE_API_USER;
-    const publicKey = process.env.MOOLRE_API_PUBLIC_KEY;
-    const accountNumber = process.env.MOOLRE_ACCOUNT_NUMBER;
-    const walletSecret = process.env.MOOLRE_WALLET_SECRET;
-    const baseUrl = (process.env.MOOLRE_API_BASE_URL || 'https://sandbox.moolre.com').replace(/\/+$/, '');
-    if (!apiUser || !publicKey || !accountNumber || !walletSecret ||
-      !['https://sandbox.moolre.com', 'https://api.moolre.com'].includes(baseUrl)) {
-      return res.status(503).json({ success: false, message: 'Moolre payment verification is not configured.' });
-    }
-
-    const reference = req.params.reference;
-    const expected = parseMoolreReference(reference, walletSecret);
-    if (!expected) {
-      return res.status(400).json({ success: false, message: 'The Moolre payment reference is invalid.' });
-    }
-
-    const moolreFetch = app.locals.moolreFetch || globalThis.fetch;
-    if (typeof moolreFetch !== 'function') throw new Error('Fetch is unavailable in this Node runtime.');
-    const statusRes = await moolreFetch(`${baseUrl}/open/transact/status`, {
-      method: 'POST',
-      headers: {
-        'X-API-USER': apiUser,
-        'X-API-PUBKEY': publicKey,
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({
-        type: 1,
-        idtype: '1',
-        id: reference,
-        accountnumber: accountNumber
-      })
-    });
-    const result = await statusRes.json();
-    if (!statusRes.ok || Number(result.status) !== 1 || !result.data) {
-      return res.status(400).json({
-        success: false,
-        message: result.message || 'Moolre could not verify this payment.'
-      });
-    }
-
-    const transaction = result.data;
-    const actualAmount = ghsAmountToMinorUnits(transaction.amount);
-    if (transaction.externalref !== reference ||
-      String(transaction.accountnumber) !== String(accountNumber)) {
-      return res.status(409).json({
-        success: false,
-        message: 'The payment details did not match this checkout. Contact the store before trying again.'
-      });
-    }
-    const transactionStatus = Number(transaction.txstatus);
-    if (transactionStatus === 1 && actualAmount !== expected.amount) {
-      return res.status(409).json({
-        success: false,
-        message: 'The payment details did not match this checkout. Contact the store before trying again.'
-      });
-    }
-    if (transactionStatus !== 1) {
-      return res.json({
-        success: false,
-        status: transactionStatus === 2 ? 'failed' : 'pending',
-        reference,
-        message: transactionStatus === 2
-          ? 'Moolre reports that payment failed.'
-          : 'Payment is still pending. Approve the request on your phone and check again.'
-      });
-    }
-
-    res.json({
-      success: true,
-      status: 'paid',
-      reference,
-      orderId: expected.orderId,
-      amount: expected.amount / 100,
-      currency: 'GHS',
-      channel: 'moolre',
-      message: 'Payment confirmed.'
-    });
-  } catch (err) {
-    console.error('Moolre verification failed:', err.message);
-    res.status(500).json({ success: false, message: 'Could not verify the Moolre payment.' });
-  }
-});
-
-app.post('/api/payments/moolre/callback', (req, res) => {
-  const walletSecret = process.env.MOOLRE_WALLET_SECRET;
-  if (!walletSecret) return res.sendStatus(503);
-  if (!verifyMoolreCallbackSignature(
-    req.rawBody,
-    req.get('X-Moolre-Signature'),
-    walletSecret
-  )) {
-    return res.sendStatus(400);
-  }
+  if (!verifyPaystackWebhookSignature(req)) return res.sendStatus(401);
 
   const event = req.body;
-  const transaction = event && event.data;
-  if (!transaction || typeof transaction !== 'object') return res.sendStatus(400);
-  if (Number(event.status) === 1 && event.code === 'P01' && Number(transaction.txstatus) === 1) {
-    const expected = parseMoolreReference(transaction.externalref, walletSecret);
-    const actualAmount = ghsAmountToMinorUnits(transaction.amount);
-    if (!expected || expected.amount !== actualAmount ||
-      String(transaction.accountnumber) !== String(process.env.MOOLRE_ACCOUNT_NUMBER || '')) {
-      console.warn('Moolre callback did not match a signed checkout.');
+  if (!event || typeof event !== 'object' || Array.isArray(event)) return res.sendStatus(400);
+  if (event.event !== 'charge.success' && event.event !== 'charge.failed') return res.sendStatus(200);
+
+  const reference = event.data && typeof event.data.reference === 'string'
+    ? event.data.reference.trim()
+    : '';
+  if (!/^[A-Za-z0-9._-]{8,100}$/.test(reference)) return res.sendStatus(400);
+
+  try {
+    const repository = getPaymentOrderRepository();
+    const order = await repository.getByReference(reference);
+    if (!order) return res.sendStatus(404);
+
+    const verification = await requestPaystackTransaction(reference);
+    if (verification.error) return res.sendStatus(503);
+    const transaction = verification.transaction;
+    if (transaction.reference !== reference) return res.sendStatus(409);
+    if (transaction.status !== 'success') {
+      if (transaction.status === 'failed' || transaction.status === 'abandoned') {
+        await repository.recordPaymentResult(reference, transaction.status);
+        return res.sendStatus(200);
+      }
+      return res.sendStatus(503);
     }
+    if (!transactionMatchesOrder(process.env.PAYSTACK_SECRET_KEY, order, transaction, reference)) {
+      await repository.recordPaymentResult(reference, 'review_required');
+      console.error(`Paystack webhook verification mismatch for order ${order.orderId}.`);
+      return res.sendStatus(200);
+    }
+
+    const updatedOrder = await repository.recordPaymentResult(reference, 'paid', {
+      transactionId: transaction.id,
+      amount: Number(transaction.amount),
+      currency: transaction.currency,
+      channel: transaction.channel
+    });
+    if (!updatedOrder || updatedOrder.status !== 'paid') return res.sendStatus(500);
+    return res.sendStatus(200);
+  } catch (err) {
+    console.error('Paystack webhook processing failed:', err.message);
+    return res.sendStatus(500);
   }
-  return res.sendStatus(204);
 });
 
 // -------------------------------------------------------------

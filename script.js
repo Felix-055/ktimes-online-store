@@ -84,6 +84,8 @@ function normalizeCartItems() {
 let allProducts = [];
 let storeCategories = [];
 let paystackCheckoutReady = false;
+let paystackCheckoutInProgress = false;
+let paystackCheckoutRedirecting = false;
 
 async function fetchProductsFromBackend() {
   try {
@@ -172,22 +174,22 @@ function restoreViewIfNeeded() {
 
 function getLocalFallbackProducts() {
   return [
-    { id: 1, name: "Design Short Sleeves", category: "mens-shirts", sub: "tops", type: "clothing", price: 200, orig: 280, image: "images/product/design-short-sleeves.jpg", promo: "Black Friday Deals Starting at GH₵ 50!", badge: "BESTSELLER", stock: 6, description: "Premium heavyweight cotton streetwear short sleeve shirt.", sizes: ["S", "M", "L", "XL", "2XL"], colors: [{ name: "Graphite Black", hex: "#1a1a1a" }, { name: "Off-White", hex: "#f4f1ea" }, { name: "Sage Olive", hex: "#5a6857" }] },
-    { id: 2, name: "Plain Heavyweight T-Shirt", category: "mens-shirts", sub: "tops", type: "clothing", price: 150, orig: 200, image: "images/product/plain-tshirt.jpg", promo: "Black Friday Deals Starting at GH₵ 50!", badge: "BESTSELLER", stock: 9, description: "Essential minimalist 240GSM cotton crewneck tee.", sizes: ["S", "M", "L", "XL", "2XL"], colors: [{ name: "Jet Black", hex: "#111111" }, { name: "Crisp White", hex: "#ffffff" }, { name: "Heather Grey", hex: "#9a9a9a" }, { name: "Deep Burgundy", hex: "#5c1d27" }] },
-    { id: 3, name: "Vintage Official Shirt", category: "mens-shirts", sub: "tops", type: "clothing", price: 150, orig: 220, image: "images/product/vintage-shirt.jpg", promo: "Black Friday Deals Starting at GH₵ 50!", badge: "HOT DEAL", stock: 4, description: "Retro-inspired collared casual shirt with relaxed luxury tailoring.", sizes: ["M", "L", "XL", "2XL"], colors: [{ name: "Vintage Stripe", hex: "#4b5563" }, { name: "Golden Cream", hex: "#d5af36" }, { name: "Navy Blue", hex: "#1e293b" }] },
-    { id: 4, name: "Quarter Zip Technical Top", category: "mens-shirts", sub: "tops", type: "clothing", price: 220, orig: 300, image: "images/product/quarter-zip.jpg", promo: "New Season Essential! Limited Drop", badge: "TRENDING", stock: 5, description: "Sleek quarter-zip mock neck pullover engineered with premium ribbed cuffs.", sizes: ["S", "M", "L", "XL", "2XL"], colors: [{ name: "Charcoal Grey", hex: "#2d3748" }, { name: "Forest Green", hex: "#143a22" }, { name: "Onyx Black", hex: "#111111" }] },
-    { id: 5, name: "Heavy Design Graphic T-Shirt", category: "mens-shirts", sub: "tops", type: "clothing", price: 220, orig: 320, image: "images/product/heavy-design-tshirt.jpg", promo: "Black Friday Deals Starting at GH₵ 50!", badge: "SALE", stock: 3, description: "Boxy streetwear statement tee featuring high-definition screen printed artistry.", sizes: ["M", "L", "XL", "2XL", "3XL"], colors: [{ name: "Vintage Acid Black", hex: "#222222" }, { name: "Mocha Brown", hex: "#4a3528" }] },
-    { id: 6, name: "Baggy Relaxed Denim Jeans", category: "mens-jeans", sub: "pants", type: "pants", price: 250, orig: 350, image: "images/product/baggy-jeans.jpg", promo: "Black Friday Deals Starting at GH₵ 50!", badge: "POPULAR", stock: 7, description: "Wide-leg 90s skater-inspired baggy denim jeans.", sizes: ["30W", "32W", "34W", "36W", "38W"], colors: [{ name: "Washed Light Indigo", hex: "#6b8eb7" }, { name: "Vintage Washed Black", hex: "#3b3b3b" }, { name: "Deep Raw Navy", hex: "#192338" }] },
-    { id: 7, name: "Heavy Fleece Joggers", category: "mens-joggers", sub: "pants", type: "pants", price: 180, orig: 250, image: "images/product/heavy-joggers.jpg", promo: "Black Friday Deals Starting at GH₵ 50!", badge: "COZY DROP", stock: 8, description: "Ultra-comfortable 380GSM brushed fleece sweatpants.", sizes: ["S", "M", "L", "XL", "XXL"], colors: [{ name: "Heather Grey", hex: "#8a8a8a" }, { name: "Pitch Black", hex: "#111111" }, { name: "Sand Dune", hex: "#c7b79e" }] },
-    { id: 8, name: "Men's Structured Fashion Cap", category: "mens-caps", sub: "accessories", type: "accessory", price: 120, orig: 180, image: "images/product/mens-cap.jpg", promo: "Finishing Touch Deal! 30% Off", badge: "ACCRA EDIT", stock: 12, description: "6-panel structured silhouette curved brim baseball cap.", sizes: ["One Size (Adjustable)"], colors: [{ name: "Stealth Black", hex: "#111111" }, { name: "Vintage Khaki", hex: "#baa88f" }, { name: "Navy Blue", hex: "#1a2538" }] },
-    { id: 9, name: "Quality Streetwear Sneakers", category: "sneakers", sub: "shoes", type: "shoe", price: 450, orig: 600, image: "images/product/quality-sneakers.jpg", promo: "30% Off Collection! Prices As Marked", badge: "MUST-HAVE", stock: 4, description: "High-cushion lifestyle sneakers with sculpted rubber outsole.", sizes: ["EU 40 (US 7.5)", "EU 41 (US 8.0)", "EU 42 (US 8.5)", "EU 43 (US 9.5)", "EU 44 (US 10)", "EU 45 (US 11)"], colors: [{ name: "Triple White", hex: "#ffffff" }, { name: "Core Black", hex: "#151515" }, { name: "Wolf Grey", hex: "#7b7b7b" }] },
-    { id: 10, name: "Birkenstock Style Buckle Slides", category: "birkenstock", sub: "shoes", type: "shoe", price: 450, orig: 600, image: "images/product/birkenstock.jpg", promo: "30% Off Collection! Prices As Marked", badge: "TRENDING", stock: 5, description: "Anatomically shaped cork footbed slides with dual adjustable buckle straps.", sizes: ["EU 39", "EU 40", "EU 41", "EU 42", "EU 43", "EU 44", "EU 45"], colors: [{ name: "Mocha Brown Leather", hex: "#4e331c" }, { name: "Onyx Black", hex: "#141414" }, { name: "Taupe Suede", hex: "#9b8d7a" }] },
-    { id: 11, name: "Women's Sculpt Silhouette Dress", category: "womens-dresses", sub: "dresses", type: "dress", price: 200, orig: 280, image: "images/product/womens-dresses.jpg", promo: "Meet Me in Ghana Exclusive Drop!", badge: "VIRAL FIT", stock: 5, description: "Figure-hugging double-lined luxury midi dress.", sizes: ["XS (UK 6)", "S (UK 8)", "M (UK 10)", "L (UK 12)", "XL (UK 14)", "1X (UK 16)", "2X (UK 18)"], colors: [{ name: "Emerald Green", hex: "#0b5c3b" }, { name: "Midnight Black", hex: "#111111" }, { name: "Wine Burgundy", hex: "#631023" }, { name: "Royal Sapphire", hex: "#17347a" }] },
-    { id: 12, name: "Women's Luxury Crossbody Handbag", category: "womens-bags", sub: "accessories", type: "accessory", price: 200, orig: 280, image: "images/product/womens-bag.jpg", promo: "Black Friday Deals Starting at GH₵ 50!", badge: "LUXE", stock: 6, description: "Structured vegan leather designer shoulder bag.", sizes: ["One Size (Medium)"], colors: [{ name: "Classic Noir Black", hex: "#111111" }, { name: "Mocha Tan", hex: "#875b3b" }, { name: "Alabaster Cream", hex: "#ece7dc" }] },
-    { id: 13, name: "Women's Cloud Comfort Slippers", category: "womens-slippers", sub: "shoes", type: "shoe", price: 150, orig: 220, image: "images/product/womens-slippers.jpg", promo: "30% Off Collection! Prices As Marked", badge: "RESTOCKED", stock: 8, description: "Thick sole pillow slide sandals.", sizes: ["EU 37", "EU 38", "EU 39", "EU 40", "EU 41"], colors: [{ name: "Blush Rose", hex: "#d8a4b2" }, { name: "Soft Nude", hex: "#cbaf94" }, { name: "Midnight Black", hex: "#161616" }] },
-    { id: 14, name: "Men's Luxury Chronograph Watch", category: "mens-watches", sub: "accessories", type: "accessory", price: 350, orig: 450, image: "images/product/mens-watch.jpg", promo: "Black Friday Deals Starting at GH₵ 50!", badge: "PREMIUM", stock: 4, description: "Precision quartz movement timepiece.", sizes: ["One Size (Adjustable Links)"], colors: [{ name: "24K Gold Plated", hex: "#d4af37" }, { name: "Silver Chrome", hex: "#c4c4c4" }, { name: "Matte Blackout", hex: "#1f1f1f" }] },
-    { id: 15, name: "Men's Modal Comfort Boxers (3-Pack)", category: "mens-underwear", sub: "tops", type: "clothing", price: 100, orig: 150, image: "images/product/mens-boxers.jpg", promo: "3-Pack Value Bundle · Prices as Marked", badge: "3-PACK", stock: 14, description: "Ultra-breathable modal stretch boxer briefs.", sizes: ["M", "L", "XL", "2XL"], colors: [{ name: "Tri-Pack (Black/Grey/Navy)", hex: "#1f2937" }] },
-    { id: 16, name: "Men's Ribbed Athletic Singlet (3-Pack)", category: "mens-underwear", sub: "tops", type: "clothing", price: 80, orig: 120, image: "images/product/mens-singlet.jpg", promo: "Black Friday Deals Starting at GH₵ 50!", badge: "3-PACK", stock: 15, description: "100% combed cotton ribbed undershirt singlets.", sizes: ["M", "L", "XL", "2XL"], colors: [{ name: "Optic White Pack", hex: "#ffffff" }, { name: "Solid Black Pack", hex: "#111111" }] }
+    { id: 1, name: "Design Short Sleeves", category: "mens-shirts", sub: "tops", type: "clothing", price: 203.98, orig: 280, image: "images/product/design-short-sleeves.jpg", promo: "Black Friday Deals Starting at GH₵ 50!", badge: "BESTSELLER", stock: 6, description: "Premium heavyweight cotton streetwear short sleeve shirt.", sizes: ["S", "M", "L", "XL", "2XL"], colors: [{ name: "Graphite Black", hex: "#1a1a1a" }, { name: "Off-White", hex: "#f4f1ea" }, { name: "Sage Olive", hex: "#5a6857" }] },
+    { id: 2, name: "Plain Heavyweight T-Shirt", category: "mens-shirts", sub: "tops", type: "clothing", price: 152.99, orig: 200, image: "images/product/plain-tshirt.jpg", promo: "Black Friday Deals Starting at GH₵ 50!", badge: "BESTSELLER", stock: 9, description: "Essential minimalist 240GSM cotton crewneck tee.", sizes: ["S", "M", "L", "XL", "2XL"], colors: [{ name: "Jet Black", hex: "#111111" }, { name: "Crisp White", hex: "#ffffff" }, { name: "Heather Grey", hex: "#9a9a9a" }, { name: "Deep Burgundy", hex: "#5c1d27" }] },
+    { id: 3, name: "Vintage Official Shirt", category: "mens-shirts", sub: "tops", type: "clothing", price: 152.99, orig: 220, image: "images/product/vintage-shirt.jpg", promo: "Black Friday Deals Starting at GH₵ 50!", badge: "HOT DEAL", stock: 4, description: "Retro-inspired collared casual shirt with relaxed luxury tailoring.", sizes: ["M", "L", "XL", "2XL"], colors: [{ name: "Vintage Stripe", hex: "#4b5563" }, { name: "Golden Cream", hex: "#d5af36" }, { name: "Navy Blue", hex: "#1e293b" }] },
+    { id: 4, name: "Quarter Zip Technical Top", category: "mens-shirts", sub: "tops", type: "clothing", price: 224.38, orig: 300, image: "images/product/quarter-zip.jpg", promo: "New Season Essential! Limited Drop", badge: "TRENDING", stock: 5, description: "Sleek quarter-zip mock neck pullover engineered with premium ribbed cuffs.", sizes: ["S", "M", "L", "XL", "2XL"], colors: [{ name: "Charcoal Grey", hex: "#2d3748" }, { name: "Forest Green", hex: "#143a22" }, { name: "Onyx Black", hex: "#111111" }] },
+    { id: 5, name: "Heavy Design Graphic T-Shirt", category: "mens-shirts", sub: "tops", type: "clothing", price: 203.98, orig: 320, image: "images/product/heavy-design-tshirt.jpg", promo: "Black Friday Deals Starting at GH₵ 50!", badge: "SALE", stock: 3, description: "Boxy streetwear statement tee featuring high-definition screen printed artistry.", sizes: ["M", "L", "XL", "2XL", "3XL"], colors: [{ name: "Vintage Acid Black", hex: "#222222" }, { name: "Mocha Brown", hex: "#4a3528" }] },
+    { id: 6, name: "Baggy Relaxed Denim Jeans", category: "mens-jeans", sub: "pants", type: "pants", price: 254.98, orig: 350, image: "images/product/baggy-jeans.jpg", promo: "Black Friday Deals Starting at GH₵ 50!", badge: "POPULAR", stock: 7, description: "Wide-leg 90s skater-inspired baggy denim jeans.", sizes: ["30W", "32W", "34W", "36W", "38W"], colors: [{ name: "Washed Light Indigo", hex: "#6b8eb7" }, { name: "Vintage Washed Black", hex: "#3b3b3b" }, { name: "Deep Raw Navy", hex: "#192338" }] },
+    { id: 7, name: "Heavy Fleece Joggers", category: "mens-joggers", sub: "pants", type: "pants", price: 183.58, orig: 250, image: "images/product/heavy-joggers.jpg", promo: "Black Friday Deals Starting at GH₵ 50!", badge: "COZY DROP", stock: 8, description: "Ultra-comfortable 380GSM brushed fleece sweatpants.", sizes: ["S", "M", "L", "XL", "XXL"], colors: [{ name: "Heather Grey", hex: "#8a8a8a" }, { name: "Pitch Black", hex: "#111111" }, { name: "Sand Dune", hex: "#c7b79e" }] },
+    { id: 8, name: "Men's Structured Fashion Cap", category: "mens-caps", sub: "accessories", type: "accessory", price: 122.39, orig: 180, image: "images/product/mens-cap.jpg", promo: "Finishing Touch Deal! 30% Off", badge: "ACCRA EDIT", stock: 12, description: "6-panel structured silhouette curved brim baseball cap.", sizes: ["One Size (Adjustable)"], colors: [{ name: "Stealth Black", hex: "#111111" }, { name: "Vintage Khaki", hex: "#baa88f" }, { name: "Navy Blue", hex: "#1a2538" }] },
+    { id: 9, name: "Quality Streetwear Sneakers", category: "sneakers", sub: "shoes", type: "shoe", price: 458.95, orig: 600, image: "images/product/quality-sneakers.jpg", promo: "30% Off Collection! Prices As Marked", badge: "MUST-HAVE", stock: 4, description: "High-cushion lifestyle sneakers with sculpted rubber outsole.", sizes: ["EU 40 (US 7.5)", "EU 41 (US 8.0)", "EU 42 (US 8.5)", "EU 43 (US 9.5)", "EU 44 (US 10)", "EU 45 (US 11)"], colors: [{ name: "Triple White", hex: "#ffffff" }, { name: "Core Black", hex: "#151515" }, { name: "Wolf Grey", hex: "#7b7b7b" }] },
+    { id: 10, name: "Birkenstock Style Buckle Slides", category: "birkenstock", sub: "shoes", type: "shoe", price: 458.95, orig: 600, image: "images/product/birkenstock.jpg", promo: "30% Off Collection! Prices As Marked", badge: "TRENDING", stock: 5, description: "Anatomically shaped cork footbed slides with dual adjustable buckle straps.", sizes: ["EU 39", "EU 40", "EU 41", "EU 42", "EU 43", "EU 44", "EU 45"], colors: [{ name: "Mocha Brown Leather", hex: "#4e331c" }, { name: "Onyx Black", hex: "#141414" }, { name: "Taupe Suede", hex: "#9b8d7a" }] },
+    { id: 11, name: "Women's Sculpt Silhouette Dress", category: "womens-dresses", sub: "dresses", type: "dress", price: 203.98, orig: 280, image: "images/product/womens-dresses.jpg", promo: "Meet Me in Ghana Exclusive Drop!", badge: "VIRAL FIT", stock: 5, description: "Figure-hugging double-lined luxury midi dress.", sizes: ["XS (UK 6)", "S (UK 8)", "M (UK 10)", "L (UK 12)", "XL (UK 14)", "1X (UK 16)", "2X (UK 18)"], colors: [{ name: "Emerald Green", hex: "#0b5c3b" }, { name: "Midnight Black", hex: "#111111" }, { name: "Wine Burgundy", hex: "#631023" }, { name: "Royal Sapphire", hex: "#17347a" }] },
+    { id: 12, name: "Women's Luxury Crossbody Handbag", category: "womens-bags", sub: "accessories", type: "accessory", price: 203.98, orig: 280, image: "images/product/womens-bag.jpg", promo: "Black Friday Deals Starting at GH₵ 50!", badge: "LUXE", stock: 6, description: "Structured vegan leather designer shoulder bag.", sizes: ["One Size (Medium)"], colors: [{ name: "Classic Noir Black", hex: "#111111" }, { name: "Mocha Tan", hex: "#875b3b" }, { name: "Alabaster Cream", hex: "#ece7dc" }] },
+    { id: 13, name: "Women's Cloud Comfort Slippers", category: "womens-slippers", sub: "shoes", type: "shoe", price: 152.99, orig: 220, image: "images/product/womens-slippers.jpg", promo: "30% Off Collection! Prices As Marked", badge: "RESTOCKED", stock: 8, description: "Thick sole pillow slide sandals.", sizes: ["EU 37", "EU 38", "EU 39", "EU 40", "EU 41"], colors: [{ name: "Blush Rose", hex: "#d8a4b2" }, { name: "Soft Nude", hex: "#cbaf94" }, { name: "Midnight Black", hex: "#161616" }] },
+    { id: 14, name: "Men's Luxury Chronograph Watch", category: "mens-watches", sub: "accessories", type: "accessory", price: 356.97, orig: 450, image: "images/product/mens-watch.jpg", promo: "Black Friday Deals Starting at GH₵ 50!", badge: "PREMIUM", stock: 4, description: "Precision quartz movement timepiece.", sizes: ["One Size (Adjustable Links)"], colors: [{ name: "24K Gold Plated", hex: "#d4af37" }, { name: "Silver Chrome", hex: "#c4c4c4" }, { name: "Matte Blackout", hex: "#1f1f1f" }] },
+    { id: 15, name: "Men's Modal Comfort Boxers (3-Pack)", category: "mens-underwear", sub: "tops", type: "clothing", price: 101.99, orig: 150, image: "images/product/mens-boxers.jpg", promo: "3-Pack Value Bundle · Prices as Marked", badge: "3-PACK", stock: 14, description: "Ultra-breathable modal stretch boxer briefs.", sizes: ["M", "L", "XL", "2XL"], colors: [{ name: "Tri-Pack (Black/Grey/Navy)", hex: "#1f2937" }] },
+    { id: 16, name: "Men's Ribbed Athletic Singlet (3-Pack)", category: "mens-underwear", sub: "tops", type: "clothing", price: 81.60, orig: 120, image: "images/product/mens-singlet.jpg", promo: "Black Friday Deals Starting at GH₵ 50!", badge: "3-PACK", stock: 15, description: "100% combed cotton ribbed undershirt singlets.", sizes: ["M", "L", "XL", "2XL"], colors: [{ name: "Optic White Pack", hex: "#ffffff" }, { name: "Solid Black Pack", hex: "#111111" }] }
   ];
 }
 
@@ -750,9 +752,11 @@ async function syncPaymentAvailability() {
       Boolean(config.providers ? config.providers.paystack && config.providers.paystack.ready : config.ready);
     status.dataset.state = paystackCheckoutReady ? 'ready' : 'unavailable';
     status.textContent = paystackCheckoutReady
-      ? 'Available: Paystack.'
-      : 'Secure payment is not configured yet. Your bag is saved; use the WhatsApp order option or contact the store.';
-    if (paystackButton) paystackButton.disabled = !paystackCheckoutReady;
+      ? `Available: Paystack${config.mode === 'test' ? ' (test mode)' : ''}.`
+      : config.mode === 'test'
+        ? 'Paystack is in test mode. Live checkout requires activated live keys.'
+        : 'Secure payment is not configured yet. Your bag is saved; use the WhatsApp order option or contact the store.';
+    if (paystackButton) paystackButton.disabled = !paystackCheckoutReady || paystackCheckoutInProgress;
     methods.forEach(method => { method.disabled = !paystackCheckoutReady; });
     if (paystackButton) {
       paystackButton.innerHTML = paystackCheckoutReady
@@ -904,6 +908,7 @@ function getCartPayable() {
 }
 
 async function initiatePaystackCheckout() {
+  if (paystackCheckoutInProgress) return;
   if (!paystackCheckoutReady) {
     toast('Secure online checkout is not configured yet. Use the WhatsApp order option instead.', 'warn');
     return;
@@ -917,6 +922,13 @@ async function initiatePaystackCheckout() {
     return;
   }
   const channel = 'mobile_money';
+  const paystackButton = document.getElementById('paystackCheckoutButton');
+  paystackCheckoutInProgress = true;
+  paystackCheckoutRedirecting = false;
+  if (paystackButton) {
+    paystackButton.disabled = true;
+    paystackButton.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Connecting to Paystack…';
+  }
   toast('Connecting to Paystack…', 'info');
   try {
     const response = await fetch(`${CONFIG.api}/api/payments/initialize`, {
@@ -943,10 +955,19 @@ async function initiatePaystackCheckout() {
       return;
     }
     toast('Opening secure Paystack checkout. Complete payment on Paystack to confirm your order.', 'success');
+    paystackCheckoutRedirecting = true;
     window.location.href = result.authorization_url;
   } catch (error) {
     console.error('Could not start Paystack checkout:', error);
     toast('Could not connect to Paystack. Please try again shortly.', 'warn');
+  } finally {
+    if (!paystackCheckoutRedirecting) {
+      paystackCheckoutInProgress = false;
+      if (paystackButton) {
+        paystackButton.disabled = !paystackCheckoutReady;
+        paystackButton.innerHTML = '<i class="fas fa-lock"></i> Pay with Paystack';
+      }
+    }
   }
 }
 

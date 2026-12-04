@@ -24,3 +24,7 @@
 **/.DS_Store
 **/Thumbs.db
 **/desktop.ini
+
+# Runtime customer data and uploaded files
+/backend/users.json
+/backend/uploads/

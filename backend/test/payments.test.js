@@ -1,24 +1,78 @@
 const assert = require('node:assert/strict');
+const crypto = require('node:crypto');
 const { after, before, test } = require('node:test');
+
+process.env.JWT_SECRET = 'test-only-jwt-secret-with-at-least-32-bytes';
+
 const app = require('../server');
 
 const originalSecret = process.env.PAYSTACK_SECRET_KEY;
+const originalPublicKey = process.env.PAYSTACK_PUBLIC_KEY;
 const originalCallback = process.env.PAYSTACK_CALLBACK_URL;
-const moolreEnvNames = [
-  'MOOLRE_API_BASE_URL',
-  'MOOLRE_API_USER',
-  'MOOLRE_API_PUBLIC_KEY',
-  'MOOLRE_ACCOUNT_NUMBER',
-  'MOOLRE_BUSINESS_EMAIL',
-  'MOOLRE_WALLET_SECRET',
-  'MOOLRE_CALLBACK_URL',
-  'MOOLRE_REDIRECT_URL'
-];
-const originalMoolreEnv = new Map(moolreEnvNames.map(name => [name, process.env[name]]));
+const originalWebhookSecret = process.env.PAYSTACK_WEBHOOK_SECRET;
+const originalNodeEnv = process.env.NODE_ENV;
 let server;
 let baseUrl;
 let paystackHandler;
-let moolreHandler;
+let paymentOrderRepository;
+
+function createMemoryOrderRepository() {
+  const orders = new Map();
+  const references = new Map();
+  let paidTransitions = 0;
+  return {
+    orders,
+    references,
+    get paidTransitions() {
+      return paidTransitions;
+    },
+    async createPendingOrder(order) {
+      if (orders.has(order.orderId)) throw new Error('Duplicate order ID.');
+      orders.set(order.orderId, { ...order, status: 'initializing' });
+    },
+    async attachReference(orderId, reference) {
+      const order = orders.get(orderId);
+      if (!order) throw new Error('Pending order not found.');
+      if (references.has(reference) && references.get(reference) !== orderId) {
+        throw new Error('Duplicate Paystack reference.');
+      }
+      order.reference = reference;
+      order.status = 'pending';
+      references.set(reference, orderId);
+      return { ...order };
+    },
+    async markInitializationFailed(orderId) {
+      const order = orders.get(orderId);
+      if (!order) return null;
+      if (order.status === 'initializing') order.status = 'initialization_failed';
+      return { ...order };
+    },
+    async getByReference(reference) {
+      const orderId = references.get(reference);
+      const order = orderId && orders.get(orderId);
+      return order ? { ...order } : null;
+    },
+    async recordPaymentResult(reference, status, payment = {}) {
+      const orderId = references.get(reference);
+      const order = orderId && orders.get(orderId);
+      if (!order) return null;
+      if (!['paid', 'failed', 'abandoned', 'pending', 'review_required'].includes(status)) {
+        throw new TypeError('Invalid payment state transition.');
+      }
+      if (order.status === 'paid') return { ...order, duplicate: true };
+      if (status === 'pending' &&
+        ['failed', 'abandoned', 'review_required'].includes(order.status)) {
+        return { ...order, duplicate: true };
+      }
+      order.status = status;
+      if (status === 'paid') {
+        order.payment = { ...payment };
+        paidTransitions += 1;
+      }
+      return { ...order, duplicate: false };
+    }
+  };
+}
 
 function fakePaystackResponse(body, ok = true) {
   return {
@@ -27,36 +81,42 @@ function fakePaystackResponse(body, ok = true) {
   };
 }
 
+function webhookSignature(rawBody) {
+  const timestamp = String(Math.floor(Date.now() / 1000));
+  const digest = crypto.createHmac('sha512', process.env.PAYSTACK_WEBHOOK_SECRET)
+    .update(`${timestamp}.`)
+    .update(rawBody)
+    .digest('hex');
+  return `t=${timestamp},v1=whk_test_key:${digest}`;
+}
+
 before(async () => {
   process.env.PAYSTACK_SECRET_KEY = 'sk_test_local_only';
+  process.env.PAYSTACK_PUBLIC_KEY = 'pk_test_local_only';
   process.env.PAYSTACK_CALLBACK_URL = '';
-  process.env.MOOLRE_API_BASE_URL = 'https://sandbox.moolre.com';
-  process.env.MOOLRE_API_USER = 'sandbox-user';
-  process.env.MOOLRE_API_PUBLIC_KEY = 'sandbox-public-key';
-  process.env.MOOLRE_ACCOUNT_NUMBER = '1000000000001';
-  process.env.MOOLRE_BUSINESS_EMAIL = 'merchant@example.com';
-  process.env.MOOLRE_WALLET_SECRET = 'local-moolre-wallet-secret';
-  delete process.env.MOOLRE_CALLBACK_URL;
-  delete process.env.MOOLRE_REDIRECT_URL;
+  process.env.PAYSTACK_WEBHOOK_SECRET = 'whsec_local_test_secret';
+  process.env.NODE_ENV = 'test';
+  paymentOrderRepository = createMemoryOrderRepository();
   app.locals.paystackFetch = (...args) => paystackHandler(...args);
-  app.locals.moolreFetch = (...args) => moolreHandler(...args);
+  app.locals.paymentOrderRepository = paymentOrderRepository;
   server = await new Promise(resolve => {
     const listener = app.listen(0, '127.0.0.1', () => resolve(listener));
   });
   baseUrl = `http://127.0.0.1:${server.address().port}`;
 });
-
 after(async () => {
   if (originalSecret === undefined) delete process.env.PAYSTACK_SECRET_KEY;
   else process.env.PAYSTACK_SECRET_KEY = originalSecret;
+  if (originalPublicKey === undefined) delete process.env.PAYSTACK_PUBLIC_KEY;
+  else process.env.PAYSTACK_PUBLIC_KEY = originalPublicKey;
   if (originalCallback === undefined) delete process.env.PAYSTACK_CALLBACK_URL;
   else process.env.PAYSTACK_CALLBACK_URL = originalCallback;
-  moolreEnvNames.forEach(name => {
-    if (originalMoolreEnv.get(name) === undefined) delete process.env[name];
-    else process.env[name] = originalMoolreEnv.get(name);
-  });
+  if (originalWebhookSecret === undefined) delete process.env.PAYSTACK_WEBHOOK_SECRET;
+  else process.env.PAYSTACK_WEBHOOK_SECRET = originalWebhookSecret;
+  if (originalNodeEnv === undefined) delete process.env.NODE_ENV;
+  else process.env.NODE_ENV = originalNodeEnv;
   delete app.locals.paystackFetch;
-  delete app.locals.moolreFetch;
+  delete app.locals.paymentOrderRepository;
   await new Promise((resolve, reject) => {
     server.close(error => error ? reject(error) : resolve());
   });
@@ -73,31 +133,44 @@ async function initialize(body) {
   });
 }
 
-async function initializeMoolre(body) {
-  return fetch(`${baseUrl}/api/payments/moolre/initialize`, {
-    method: 'POST',
-    headers: {
-      Origin: 'http://localhost:5500',
-      'Content-Type': 'application/json'
-    },
-    body: JSON.stringify(body)
-  });
-}
-
 test('payment config reports Paystack only and never returns provider credentials', async () => {
   const response = await fetch(`${baseUrl}/api/payments/config`);
   const config = await response.json();
 
   assert.equal(config.providers.paystack.ready, true);
+  assert.equal(config.mode, 'test');
   assert.deepEqual(Object.keys(config.providers), ['paystack']);
   assert.deepEqual(config.channels, ['mobile_money']);
   assert.equal(Object.prototype.hasOwnProperty.call(config, 'cardBrands'), false);
   assert.equal(JSON.stringify(config).includes('sk_test_local_only'), false);
   assert.equal(JSON.stringify(config).includes('sandbox-public-key'), false);
-  assert.equal(JSON.stringify(config).includes('local-moolre-wallet-secret'), false);
 });
 
-test('checkout uses catalog prices and only allows Paystack Mobile Money', async () => {
+test('production checkout refuses Paystack test credentials', async () => {
+  process.env.NODE_ENV = 'production';
+  try {
+    const response = await initialize({
+      email: 'live-customer@example.com',
+      channel: 'mobile_money',
+      items: [{ id: 1, quantity: 1 }]
+    });
+    assert.equal(response.status, 503);
+    assert.match((await response.json()).message, /Live Paystack keys/);
+  } finally {
+    process.env.NODE_ENV = 'test';
+  }
+});
+
+test('non-Paystack checkout routes are unavailable', async () => {
+  const response = await fetch(`${baseUrl}/api/payments/moolre/initialize`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({})
+  });
+  assert.equal(response.status, 404);
+});
+
+test('checkout uses inclusive catalog prices and only allows Paystack Mobile Money', async () => {
   const initialized = [];
   paystackHandler = async (url, options) => {
     initialized.push(JSON.parse(options.body));
@@ -121,16 +194,20 @@ test('checkout uses catalog prices and only allows Paystack Mobile Money', async
 
   assert.equal(momoResponse.status, 200);
   assert.equal(momo.success, true);
-  assert.equal(momo.amount, 360);
-  assert.equal(initialized[0].amount, 36000);
+  assert.equal(momo.amount, 367.16);
+  assert.equal(initialized[0].amount, 36716);
   assert.equal(initialized[0].email, 'customer@example.com');
   assert.deepEqual(initialized[0].channels, ['mobile_money']);
   assert.equal(initialized[0].callback_url, 'http://localhost:5500/');
   assert.equal(initialized[0].metadata.items[0].name, 'Design Short Sleeves');
-  assert.equal(initialized[0].metadata.items[0].unit_amount, 20000);
-  assert.equal(initialized[0].metadata.subtotal, 40000);
-  assert.equal(initialized[0].metadata.discount, 4000);
+  assert.equal(initialized[0].metadata.items[0].unit_amount, 20398);
+  assert.equal(initialized[0].metadata.subtotal, 40796);
+  assert.equal(initialized[0].metadata.discount, 4080);
   assert.equal(initialized[0].metadata.delivery, 0);
+  assert.equal(paymentOrderRepository.orders.size, 1);
+  assert.equal(paymentOrderRepository.orders.get(momo.orderId).status, 'pending');
+  assert.equal(Object.prototype.hasOwnProperty.call(initialized[0], 'transaction_charge'), false);
+  assert.equal(Object.prototype.hasOwnProperty.call(initialized[0], 'bearer'), false);
   assert.match(initialized[0].metadata.checkout_signature, /^[a-f0-9]{64}$/);
 
   const cardResponse = await initialize({
@@ -148,10 +225,11 @@ test('checkout uses catalog prices and only allows Paystack Mobile Money', async
   });
   const freeDelivery = await freeDeliveryResponse.json();
   assert.equal(freeDeliveryResponse.status, 200);
-  assert.equal(freeDelivery.amount, 600);
+  assert.equal(freeDelivery.amount, 611.94);
   assert.deepEqual(initialized[1].channels, ['mobile_money']);
-  assert.equal(initialized[1].amount, 60000);
+  assert.equal(initialized[1].amount, 61194);
   assert.equal(initialized[1].metadata.delivery, 0);
+  assert.equal(paymentOrderRepository.orders.size, 2);
 });
 
 test('checkout rejects unsupported channels, missing products, and invalid coupons', async () => {
@@ -177,7 +255,7 @@ test('checkout rejects unsupported channels, missing products, and invalid coupo
   assert.equal(paystackCalls, 0);
 });
 
-test('Ghana courier delivery is collected separately and excluded from the order total', async () => {
+test('unverified order creation does not return a success-shaped response', async () => {
   const response = await fetch(`${baseUrl}/api/orders`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -186,15 +264,10 @@ test('Ghana courier delivery is collected separately and excluded from the order
       customer: { name: 'Test customer' }
     })
   });
-  const result = await response.json();
-
-  assert.equal(response.status, 201);
-  assert.equal(result.data.subtotal, 'GH₵ 200.00');
-  assert.equal(result.data.delivery, 'Arranged and paid directly between customer and courier');
-  assert.equal(result.data.total, 'GH₵ 200.00');
+  assert.equal(response.status, 404);
 });
 
-test('payment verification confirms only the signed amount and order returned by Paystack', async () => {
+test('payment verification persists only matching successful transactions', async () => {
   let initializePayload;
   let verifiedTransaction;
   paystackHandler = async (url, options) => {
@@ -219,7 +292,7 @@ test('payment verification confirms only the signed amount and order returned by
   assert.equal(initialized.status, 200);
 
   verifiedTransaction = {
-    status: 'success',
+    status: 'abandoned',
     reference: 'KTVERIFY12345678',
     amount: initializePayload.amount,
     currency: 'GHS',
@@ -228,14 +301,21 @@ test('payment verification confirms only the signed amount and order returned by
     metadata: initializePayload.metadata
   };
 
-  const verifiedResponse = await fetch(`${baseUrl}/api/payments/verify/KTVERIFY12345678`);
-  const verified = await verifiedResponse.json();
-  assert.equal(verifiedResponse.status, 200);
-  assert.equal(verified.success, true);
-  assert.equal(verified.orderId, initializePayload.metadata.order_id);
-  assert.equal(verified.amount, 200);
-  assert.equal(verified.items[0].name, 'Design Short Sleeves');
+  const invalidReferenceResponse = await fetch(`${baseUrl}/api/payments/verify/invalid%20reference`);
+  assert.equal(invalidReferenceResponse.status, 400);
 
+  const abandonedResponse = await fetch(`${baseUrl}/api/payments/verify/KTVERIFY12345678`);
+  const abandoned = await abandonedResponse.json();
+  assert.equal(abandonedResponse.status, 200);
+  assert.equal(abandoned.success, false);
+  assert.equal(abandoned.status, 'abandoned');
+  assert.equal(paymentOrderRepository.orders.get(initializePayload.metadata.order_id).status, 'abandoned');
+
+  verifiedTransaction = { ...verifiedTransaction, status: 'success', currency: 'USD' };
+  const wrongCurrencyResponse = await fetch(`${baseUrl}/api/payments/verify/KTVERIFY12345678`);
+  assert.equal(wrongCurrencyResponse.status, 409);
+
+  verifiedTransaction = { ...verifiedTransaction, currency: 'GHS' };
   verifiedTransaction = { ...verifiedTransaction, channel: 'card' };
   const wrongChannelResponse = await fetch(`${baseUrl}/api/payments/verify/KTVERIFY12345678`);
   assert.equal(wrongChannelResponse.status, 409);
@@ -247,186 +327,122 @@ test('payment verification confirms only the signed amount and order returned by
   const mismatch = await mismatchResponse.json();
   assert.equal(mismatchResponse.status, 409);
   assert.equal(mismatch.success, false);
-});
+  verifiedTransaction = { ...verifiedTransaction, amount: initializePayload.amount };
 
-test('Moolre hosted checkout receives a catalog-priced GHS amount and returns a signed reference', async () => {
-  let requestUrl;
-  let requestOptions;
-  moolreHandler = async (url, options) => {
-    requestUrl = url;
-    requestOptions = options;
-    return {
-      ok: true,
-      json: async () => ({
-        status: 1,
-        data: {
-          authorization_url: 'https://pos.moolre.com/test-checkout',
-          reference: 'moolre-provider-reference'
-        }
-      })
-    };
-  };
-
-  const response = await initializeMoolre({
-    email: 'customer@example.com',
-    coupon: 'KTIMES10',
-    items: [{ id: 1, quantity: 2, price: 0.01 }]
-  });
-  const result = await response.json();
-  const payload = JSON.parse(requestOptions.body);
-
-  assert.equal(response.status, 200);
-  assert.equal(result.success, true);
-  assert.equal(result.amount, 360);
-  assert.equal(requestUrl, 'https://sandbox.moolre.com/embed/link');
-  assert.equal(payload.amount, '360.00');
-  assert.equal(payload.currency, 'GHS');
-  assert.equal(payload.email, 'merchant@example.com');
-  assert.equal(payload.accountnumber, '1000000000001');
-  assert.equal(payload.reusable, '0');
-  assert.equal(requestOptions.headers['X-API-USER'], 'sandbox-user');
-  assert.equal(requestOptions.headers['X-API-PUBKEY'], 'sandbox-public-key');
-  assert.match(result.reference, /^[a-f0-9]{24}\.[0-9a-z]+\.[a-f0-9]{64}$/);
-  assert.equal(payload.externalref, result.reference);
-  assert.equal(
-    new URL(payload.redirect).searchParams.get('moolre_reference'),
-    result.reference
-  );
-  assert.equal(JSON.stringify(result).includes('sandbox-public-key'), false);
-});
-
-test('Moolre verification confirms only the signed reference, amount, and merchant account', async () => {
-  let payload;
-  let transactionStatus = 1;
-  let transactionAmount = '200.00';
-  moolreHandler = async (url, options) => {
-    payload = JSON.parse(options.body);
-    if (url.endsWith('/embed/link')) {
-      return {
-        ok: true,
-        json: async () => ({
-          status: 1,
-          data: {
-            authorization_url: 'https://pos.moolre.com/test-checkout',
-            reference: 'moolre-provider-reference'
-          }
-        })
-      };
-    }
-    return {
-      ok: true,
-      json: async () => ({
-        status: 1,
-        data: {
-          txstatus: transactionStatus,
-          externalref: payload.id,
-          accountnumber: '1000000000001',
-          amount: transactionAmount,
-          transactionid: 'moolre-test-transaction'
-        }
-      })
-    };
-  };
-
-  const initialized = await initializeMoolre({
-    items: [{ id: 1, quantity: 1 }]
-  });
-  const checkout = await initialized.json();
-  const verifiedResponse = await fetch(
-    `${baseUrl}/api/payments/moolre/verify/${encodeURIComponent(checkout.reference)}`
-  );
+  const verifiedResponse = await fetch(`${baseUrl}/api/payments/verify/KTVERIFY12345678`);
   const verified = await verifiedResponse.json();
-
   assert.equal(verifiedResponse.status, 200);
   assert.equal(verified.success, true);
-  assert.equal(verified.amount, 200);
-  assert.equal(verified.channel, 'moolre');
-  assert.equal(payload.idtype, '1');
-  assert.equal(payload.accountnumber, '1000000000001');
+  assert.equal(verified.orderId, initializePayload.metadata.order_id);
+  assert.equal(verified.amount, 203.98);
+  assert.equal(verified.items[0].name, 'Design Short Sleeves');
+  assert.equal(paymentOrderRepository.orders.get(initializePayload.metadata.order_id).status, 'paid');
+  assert.equal(paymentOrderRepository.paidTransitions, 1);
 
-  transactionAmount = '201.00';
-  const mismatchResponse = await fetch(
-    `${baseUrl}/api/payments/moolre/verify/${encodeURIComponent(checkout.reference)}`
-  );
-  assert.equal(mismatchResponse.status, 409);
-
-  transactionStatus = 0;
-  transactionAmount = '0';
-  const pendingResponse = await fetch(
-    `${baseUrl}/api/payments/moolre/verify/${encodeURIComponent(checkout.reference)}`
-  );
-  const pending = await pendingResponse.json();
-  assert.equal(pendingResponse.status, 200);
-  assert.equal(pending.status, 'pending');
-
-  const tamperedReference = `${checkout.reference.slice(0, -1)}0`;
-  const rejected = await fetch(
-    `${baseUrl}/api/payments/moolre/verify/${encodeURIComponent(tamperedReference)}`
-  );
-  assert.equal(rejected.status, 400);
+  const duplicateResponse = await fetch(`${baseUrl}/api/payments/verify/KTVERIFY12345678`);
+  assert.equal(duplicateResponse.status, 200);
+  assert.equal((await duplicateResponse.json()).success, true);
+  assert.equal(paymentOrderRepository.paidTransitions, 1);
 });
 
-test('Moolre callback requires a fresh signature over the exact request body', async () => {
-  moolreHandler = async () => ({
-    ok: true,
-    json: async () => ({
-      status: 1,
-      data: {
-        authorization_url: 'https://pos.moolre.com/test-checkout',
-        reference: 'moolre-provider-reference'
-      }
-    })
-  });
-  const initialized = await initializeMoolre({ items: [{ id: 1, quantity: 1 }] });
-  const checkout = await initialized.json();
-  const body = JSON.stringify({
-    status: 1,
-    code: 'P01',
-    data: {
-      txstatus: 1,
-      externalref: checkout.reference,
-      amount: '200.00',
-      accountnumber: '1000000000001'
+test('verification rejects references without a persisted pending order', async () => {
+  let verifyCalls = 0;
+  paystackHandler = async () => {
+    verifyCalls += 1;
+    return fakePaystackResponse({ status: true, data: {} });
+  };
+  const response = await fetch(`${baseUrl}/api/payments/verify/KTUNKNOWN123456`);
+  assert.equal(response.status, 404);
+  assert.equal(verifyCalls, 0);
+});
+
+test('Paystack webhook validates the signature and updates an order idempotently', async () => {
+  let initializePayload;
+  let verifiedTransaction;
+  paystackHandler = async (url, options) => {
+    if (url.endsWith('/transaction/initialize')) {
+      initializePayload = JSON.parse(options.body);
+      return fakePaystackResponse({
+        status: true,
+        data: {
+          authorization_url: 'https://checkout.paystack.com/test-code',
+          reference: 'KTWEBHOOK1234567'
+        }
+      });
     }
+    return fakePaystackResponse({ status: true, data: verifiedTransaction });
+  };
+
+  const initialized = await initialize({
+    email: 'webhook-customer@example.com',
+    channel: 'mobile_money',
+    items: [{ id: 1, quantity: 1 }]
   });
-  const timestamp = String(Math.floor(Date.now() / 1000));
-  const signature = require('node:crypto')
-    .createHmac('sha256', process.env.MOOLRE_WALLET_SECRET)
-    .update(`${timestamp}.${body}`)
-    .digest('hex');
-  const callback = await fetch(`${baseUrl}/api/payments/moolre/callback`, {
+  assert.equal(initialized.status, 200);
+  verifiedTransaction = {
+    id: 1200,
+    status: 'success',
+    reference: 'KTWEBHOOK1234567',
+    amount: initializePayload.amount,
+    currency: 'GHS',
+    channel: 'mobile_money',
+    customer: { email: initializePayload.email },
+    metadata: initializePayload.metadata
+  };
+
+  const rawBody = JSON.stringify({
+    event: 'charge.success',
+    data: { reference: 'KTWEBHOOK1234567' }
+  });
+  const invalidSignature = await fetch(`${baseUrl}/api/payments/paystack/webhook`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
-      'X-Moolre-Signature': `t=${timestamp},v1=${signature}`
+      'Paystack-Signature': `t=${Math.floor(Date.now() / 1000)},v1=whk_test_key:${'0'.repeat(128)}`
     },
-    body
+    body: rawBody
   });
-  assert.equal(callback.status, 204);
+  assert.equal(invalidSignature.status, 401);
 
-  const rejected = await fetch(`${baseUrl}/api/payments/moolre/callback`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'X-Moolre-Signature': 'invalid' },
-    body
-  });
-  assert.equal(rejected.status, 400);
-});
-
-test('Moolre checkout remains unavailable until its required credentials are configured', async () => {
-  const saved = process.env.MOOLRE_API_PUBLIC_KEY;
-  delete process.env.MOOLRE_API_PUBLIC_KEY;
-  let providerCalls = 0;
-  moolreHandler = async () => {
-    providerCalls += 1;
-    throw new Error('The Moolre provider must not be called without credentials.');
+  const beforePaymentCount = paymentOrderRepository.paidTransitions;
+  const headers = {
+    'Content-Type': 'application/json',
+    'Paystack-Signature': webhookSignature(rawBody)
   };
-  try {
-    const response = await initializeMoolre({ items: [{ id: 1, quantity: 1 }] });
-    const result = await response.json();
-    assert.equal(response.status, 503);
-    assert.equal(result.success, false);
-    assert.equal(providerCalls, 0);
-  } finally {
-    process.env.MOOLRE_API_PUBLIC_KEY = saved;
-  }
+  const firstDelivery = await fetch(`${baseUrl}/api/payments/paystack/webhook`, {
+    method: 'POST',
+    headers,
+    body: rawBody
+  });
+  assert.equal(firstDelivery.status, 200);
+  assert.equal(
+    paymentOrderRepository.orders.get(initializePayload.metadata.order_id).status,
+    'paid'
+  );
+  assert.equal(paymentOrderRepository.paidTransitions, beforePaymentCount + 1);
+
+  const duplicateDelivery = await fetch(`${baseUrl}/api/payments/paystack/webhook`, {
+    method: 'POST',
+    headers: { ...headers, 'Paystack-Signature': webhookSignature(rawBody) },
+    body: rawBody
+  });
+  assert.equal(duplicateDelivery.status, 200);
+  assert.equal(paymentOrderRepository.paidTransitions, beforePaymentCount + 1);
+
+  verifiedTransaction = { ...verifiedTransaction, status: 'failed' };
+  const failedEventBody = JSON.stringify({
+    event: 'charge.failed',
+    data: { reference: 'KTWEBHOOK1234567' }
+  });
+  const staleFailure = await fetch(`${baseUrl}/api/payments/paystack/webhook`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Paystack-Signature': webhookSignature(failedEventBody) },
+    body: failedEventBody
+  });
+  assert.equal(staleFailure.status, 200);
+  assert.equal(
+    paymentOrderRepository.orders.get(initializePayload.metadata.order_id).status,
+    'paid'
+  );
+  assert.equal(paymentOrderRepository.paidTransitions, beforePaymentCount + 1);
 });

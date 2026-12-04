@@ -1,5 +1,10 @@
 const assert = require('node:assert/strict');
 const { after, before, test } = require('node:test');
+const { spawnSync } = require('node:child_process');
+const path = require('node:path');
+
+process.env.JWT_SECRET = 'test-only-jwt-secret-with-at-least-32-bytes';
+
 const app = require('../server');
 
 let server;
@@ -35,6 +40,29 @@ async function post(path, body) {
     body: JSON.stringify(body)
   });
 }
+
+test('server refuses to start without a sufficiently strong JWT secret', () => {
+  for (const secret of ['', 'short']) {
+    const env = {
+      PATH: process.env.PATH,
+      NODE_ENV: 'development',
+      JWT_SECRET: secret
+    };
+    if (process.env.SystemRoot) env.SystemRoot = process.env.SystemRoot;
+
+    const result = spawnSync(process.execPath, [
+      '-e',
+      "const dotenv = require('dotenv'); dotenv.config = () => ({ parsed: {} }); require('./server');"
+    ], {
+      cwd: path.join(__dirname, '..'),
+      encoding: 'utf8',
+      env
+    });
+
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /JWT_SECRET to a random value of at least 32 bytes/);
+  }
+});
 
 test('email code request validates input and never returns the code', async () => {
   const invalid = await post('/api/auth/otp/request', { email: 'not-an-email' });
