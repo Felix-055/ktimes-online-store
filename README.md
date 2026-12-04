@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # KTIMES Collections
 
 The customer-facing storefront is a static HTML, CSS, and JavaScript site in the repository root. The Express API in `backend/` serves the storefront locally and handles catalog, account, and Paystack checkout endpoints.
@@ -60,3 +61,7 @@ The existing Firebase configuration serves the root storefront and routes `/api/
 The API still stores customer records, catalog changes, and uploads in local JSON/files; OTPs and rate limits are process-memory only. Payment orders use Firestore, but Firestore must be enabled and Cloud Run's service identity must be granted access before payment checkout is production-ready. Cloud Run's instance filesystem is not durable storage. The repository does not provision infrastructure or change production IAM.
 
 The root storefront references video assets larger than GitHub's 100 MB standard file limit. Git LFS is available locally, but verify that the chosen Vercel deployment workflow can retrieve and serve those assets before relying on LFS. If not, host the videos in an approved object-storage/CDN service.
+=======
+# ktimes-online-store
+best project
+>>>>>>> 241ecb67f92f5de988336cff2f12fb624669be50
