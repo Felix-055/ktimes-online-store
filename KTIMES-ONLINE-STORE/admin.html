@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Store Admin | KTIMES Collections</title>
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="admin.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Montserrat:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+</head>
+<body class="admin-page">
+  <header class="admin-header">
+    <a class="admin-brand" href="../index.html" aria-label="Back to KTIMES storefront">
+      <span>KTIMES</span><small>COLLECTIONS</small>
+    </a>
+    <div class="admin-header-right">
+      <span class="admin-header-label">STORE MANAGEMENT</span>
+      <button id="logoutButton" class="admin-button admin-button-outline" type="button" hidden>Sign out</button>
+    </div>
+  </header>
+
+  <main class="admin-main">
+    <section id="loginPanel" class="admin-login-panel">
+      <div class="admin-eyebrow">PRIVATE STORE ACCESS</div>
+      <h1>Welcome back</h1>
+      <p>Sign in to manage products, images, categories, prices and stock. Use the local admin password configured in <code>backend/.env</code>.</p>
+      <form id="loginForm">
+        <label for="adminPassword">Admin password</label>
+        <input id="adminPassword" name="password" type="password" autocomplete="current-password" required>
+        <button class="admin-button admin-button-primary" type="submit">
+          <span>Sign in</span><i class="fas fa-arrow-right" aria-hidden="true"></i>
+        </button>
+      </form>
+      <p id="loginStatus" class="admin-status" role="status" aria-live="polite"></p>
+      <a class="admin-back-link" href="../index.html"><i class="fas fa-arrow-left"></i> Back to storefront</a>
+    </section>
+
+    <section id="dashboard" class="admin-dashboard" hidden>
+      <div class="admin-page-heading">
+        <div>
+          <div class="admin-eyebrow">KTIMES COLLECTIONS</div>
+          <h1>Product management</h1>
+          <p>Manage your catalogue structure, product details, pricing and stock in one place.</p>
+        </div>
+        <div class="admin-count-card"><strong id="productCount">0</strong><span>products</span></div>
+      </div>
+
+      <section class="admin-card admin-taxonomy">
+        <div class="admin-card-heading">
+          <div>
+            <span class="admin-eyebrow">STORE STRUCTURE</span>
+            <h2>Categories &amp; product kinds</h2>
+          </div>
+          <span class="admin-step"><i class="fas fa-layer-group" aria-hidden="true"></i></span>
+        </div>
+        <p class="admin-taxonomy-intro">Create categories, category-specific subcategories and product kinds without changing code. Items in use cannot be deleted.</p>
+        <div class="admin-taxonomy-forms">
+          <form id="categoryForm" class="admin-taxonomy-form">
+            <label for="newCategoryName">Add a category</label>
+            <div class="admin-taxonomy-control">
+              <input id="newCategoryName" name="name" maxlength="60" placeholder="e.g. Occasion Wear" required>
+              <button class="admin-button admin-button-primary" type="submit">Add</button>
+            </div>
+          </form>
+          <form id="subcategoryForm" class="admin-taxonomy-form">
+            <label for="parentCategory">Add a subcategory</label>
+            <div class="admin-taxonomy-control">
+              <select id="parentCategory" name="category" required></select>
+              <input id="newSubcategoryName" name="name" maxlength="60" placeholder="e.g. Evening Dresses" required>
+              <button class="admin-button admin-button-primary" type="submit">Add</button>
+            </div>
+          </form>
+          <form id="productKindForm" class="admin-taxonomy-form">
+            <label for="newProductKind">Add a product kind</label>
+            <div class="admin-taxonomy-control">
+              <input id="newProductKind" name="name" maxlength="60" placeholder="e.g. Handbag" required>
+              <button class="admin-button admin-button-primary" type="submit">Add</button>
+            </div>
+          </form>
+        </div>
+        <p id="taxonomyStatus" class="admin-status" role="status" aria-live="polite"></p>
+        <div id="taxonomyList" class="admin-taxonomy-list"></div>
+      </section>
+
+      <div class="admin-layout">
+        <section class="admin-card admin-editor">
+          <div class="admin-card-heading">
+            <div>
+              <span class="admin-eyebrow">CATALOGUE EDITOR</span>
+              <h2 id="formHeading">Add a product</h2>
+            </div>
+            <span class="admin-step"><i class="fas fa-pen-to-square"></i></span>
+          </div>
+
+          <form id="productForm">
+            <input id="productId" type="hidden">
+            <div class="admin-field">
+              <label for="productName">Product name <span>*</span></label>
+              <input id="productName" name="name" maxlength="120" required>
+            </div>
+
+            <div class="admin-field">
+              <label for="productImage">Product image <span id="imageRequired">*</span></label>
+              <input id="productImage" name="image" type="file" accept="image/jpeg,image/png,image/webp,image/avif">
+              <small>JPG, PNG, WebP or AVIF · 5 MB maximum</small>
+              <div id="imagePreviewWrap" class="admin-image-preview" hidden>
+                <img id="imagePreview" alt="Selected product preview">
+                <span id="imagePreviewLabel">Current product image</span>
+              </div>
+            </div>
+
+            <div class="admin-field-grid admin-field-grid-three">
+              <div class="admin-field">
+                <label for="productPrice">Price (GH₵) <span>*</span></label>
+                <input id="productPrice" name="price" type="number" min="0" step="0.01" required>
+              </div>
+              <div class="admin-field">
+                <label for="productOrig">Was price (GH₵)</label>
+                <input id="productOrig" name="orig" type="number" min="0" step="0.01">
+              </div>
+              <div class="admin-field">
+                <label for="productStock">Stock <span>*</span></label>
+                <input id="productStock" name="stock" type="number" min="0" step="1" value="0" required>
+              </div>
+            </div>
+
+            <div class="admin-field-grid">
+              <div class="admin-field">
+                <label for="productCategory">Category <span>*</span></label>
+                <select id="productCategory" name="category" required></select>
+              </div>
+              <div class="admin-field">
+                <label for="productDepartment">Subcategory <span>*</span></label>
+                <select id="productDepartment" name="sub" required></select>
+              </div>
+            </div>
+
+            <div class="admin-field-grid">
+              <div class="admin-field">
+                <label for="productType">Product kind <span>*</span></label>
+                <select id="productType" name="type" required></select>
+              </div>
+              <div class="admin-field">
+                <label for="productBadge">Badge</label>
+                <input id="productBadge" name="badge" maxlength="50" placeholder="e.g. NEW ARRIVAL">
+              </div>
+            </div>
+
+            <div class="admin-field">
+              <label for="productPromo">Promotion or caption</label>
+              <input id="productPromo" name="promo" maxlength="160" placeholder="e.g. Limited drop · Prices as marked">
+            </div>
+            <div class="admin-field">
+              <label for="productDescription">Product description</label>
+              <textarea id="productDescription" name="description" rows="3" maxlength="1500"></textarea>
+            </div>
+
+            <div class="admin-field">
+              <label for="productSizes">Sizes <span>*</span></label>
+              <textarea id="productSizes" name="sizes" rows="2" placeholder="S, M, L, XL" required></textarea>
+              <small>Separate sizes with commas or new lines.</small>
+            </div>
+            <div class="admin-field">
+              <label for="productColors">Colors <span>*</span></label>
+              <textarea id="productColors" name="colors" rows="3" placeholder="Jet Black | #111111&#10;Crisp White | #FFFFFF" required></textarea>
+              <small>One per line: color name | hex color (for example #111111).</small>
+            </div>
+
+            <div class="admin-form-actions">
+              <button id="saveProductButton" class="admin-button admin-button-primary" type="submit">Save product</button>
+              <button id="resetFormButton" class="admin-button admin-button-outline" type="button">Clear form</button>
+            </div>
+            <p id="formStatus" class="admin-status" role="status" aria-live="polite"></p>
+          </form>
+        </section>
+
+        <section class="admin-card admin-catalogue">
+          <div class="admin-card-heading">
+            <div>
+              <span class="admin-eyebrow">LIVE CATALOGUE</span>
+              <h2>Products</h2>
+            </div>
+            <label class="admin-search">
+              <i class="fas fa-search" aria-hidden="true"></i>
+              <input id="productSearch" type="search" placeholder="Find a product" aria-label="Find a product">
+            </label>
+          </div>
+          <p id="catalogueStatus" class="admin-status" role="status" aria-live="polite"></p>
+          <div id="productList" class="admin-product-list"></div>
+        </section>
+      </div>
+      <p id="dashboardStatus" class="admin-status admin-dashboard-status" role="status" aria-live="polite"></p>
+    </section>
+  </main>
+  <script src="admin.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Locate Images</title>
+<style>
+body { font-family: Arial; padding: 20px; background: #111; color: #fff; }
+h1 { color: #D4AF37; }
+.result { padding: 10px; margin: 5px 0; border-radius: 5px; font-family: monospace; }
+.success { background: #1a4d1a; color: #2ecc71; }
+.fail { background: #4d1a1a; color: #e74c3c; }
+img { width: 80px; height: 100px; object-fit: cover; margin-left: 10px; vertical-align: middle; border: 2px solid #444; }
+</style>
+</head>
+<body>
+<h1>🔍 Locating Your Images</h1>
+<p>Testing common folder structures...</p>
+<div id="results"></div>
+
+<script>
+var results = document.getElementById('results');
+var found = 0;
+
+// Test these exact paths
+var testPaths = [
+  // Direct in images folder
+  'images/short-sleeves.jpg',
+  'images/plain-tshirt.jpg',
+  'images/vintage-shirt.jpg',
+  'images/quarter-zip.jpg',
+  
+  // In product folder
+  'images/product/short-sleeves.jpg',
+  'images/product/plain-tshirt.jpg',
+  'images/product/vintage-shirt.jpg',
+  'images/product/quarter-zip.jpg',
+  
+  // In products folder
+  'images/products/short-sleeves.jpg',
+  'images/products/plain-tshirt.jpg',
+  'images/products/vintage-shirt.jpg',
+  'images/products/quarter-zip.jpg',
+  
+  // With different extensions
+  'images/product/short-sleeves.jpeg',
+  'images/product/plain-tshirt.jpeg',
+  'images/product/short-sleeves.png',
+  'images/product/plain-tshirt.png',
+  
+  // Capital letters
+  'Images/product/short-sleeves.jpg',
+  'Images/product/plain-tshirt.jpg',
+  'Images/Product/short-sleeves.jpg',
+  
+  // No images folder at all
+  'product/short-sleeves.jpg',
+  'products/short-sleeves.jpg',
+  'short-sleeves.jpg'
+];
+
+testPaths.forEach(function(path) {
+  var img = new Image();
+  img.onload = function() {
+    found++;
+    var div = document.createElement('div');
+    div.className = 'result success';
+    div.innerHTML = '✅ WORKS: <strong>' + path + '</strong><img src="' + path + '">';
+    results.appendChild(div);
+  };
+  img.onerror = function() {
+    // Only show failures at the end
+  };
+  img.src = path;
+});
+
+setTimeout(function() {
+  if (found === 0) {
+    var div = document.createElement('div');
+    div.className = 'result fail';
+    div.innerHTML = '❌ Still not found. Please tell me:<br>1. What is the exact name of the folder containing your images?<br>2. Is it inside the "KTIMES-ONLINE-STORE" folder?<br>3. Can you send a screenshot of your File Explorer showing the folder structure?';
+    results.appendChild(div);
+  } else {
+    var div = document.createElement('div');
+    div.className = 'result success';
+    div.innerHTML = '🎉 Found ' + found + ' working path(s)! Use the paths shown above in your code.';
+    results.insertBefore(div, results.firstChild);
+  }
+}, 4000);
+</script>
+</body>
+</html>

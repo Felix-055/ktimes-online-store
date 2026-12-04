@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 300" fill="none">
+  <defs>
+    <linearGradient id="sky" x1="360" y1="0" x2="360" y2="300" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#DCE8E7"/>
+      <stop offset="1" stop-color="#F5EBDD"/>
+    </linearGradient>
+    <linearGradient id="plane" x1="128" y1="119" x2="599" y2="173" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFF"/>
+      <stop offset="1" stop-color="#E9EEE9"/>
+    </linearGradient>
+  </defs>
+  <style>
+    @keyframes aircraft-route {
+      0%, 100% { transform: translate(-8px, 3px); }
+      50% { transform: translate(10px, -4px); }
+    }
+    .aircraft { animation: aircraft-route 7s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+    @media (prefers-reduced-motion: reduce) { .aircraft { animation: none; } }
+  </style>
+  <path fill="url(#sky)" d="M0 0h720v300H0z"/>
+  <circle cx="590" cy="58" r="27" fill="#E9C98E" opacity=".8"/>
+  <path d="M0 239c83-24 150-20 235 1 101 24 179 9 266-10 84-18 153-15 219 5v65H0z" fill="#D6E0D9"/>
+  <path d="M0 263c99-19 184-13 281 8 102 22 196 8 276-8 66-13 116-12 163-1v38H0z" fill="#E8E9DF"/>
+  <path d="M123 80c24-22 52-20 72 0 20-21 51-18 67 5 7 11 4 22-10 22H127c-20 0-22-15-4-27Zm354-36c15-14 34-13 47 0 13-14 33-11 43 4 5 7 2 14-7 14h-85c-13 0-14-10-2-18Z" fill="#fff" opacity=".7"/>
+  <path d="M165 207c92-86 215-122 360-119" stroke="#82968B" stroke-width="2" stroke-dasharray="4 9" opacity=".75"/>
+  <circle cx="165" cy="207" r="5" fill="#82968B"/>
+  <circle cx="525" cy="88" r="5" fill="#82968B"/>
+  <g class="aircraft">
+    <path d="M117 153c62-9 137-17 215-24l189-18c24-2 47 5 65 19l21 16c8 6 6 14-6 15l-240 12c-91 4-179 1-244-7-12-2-12-11 0-13Z" fill="url(#plane)" stroke="#68796F" stroke-width="2"/>
+    <path d="m284 133 102-77c11-8 25-11 37-8l13 3-66 89m-96 25 83 63c11 9 26 12 39 8l12-3-58-73" fill="#D6DFD9" stroke="#68796F" stroke-width="2" stroke-linejoin="round"/>
+    <path d="m151 148-34-40 20-3 71 38m-66 22-37 29 22 4 79-31" fill="#E1E8E2" stroke="#68796F" stroke-width="2" stroke-linejoin="round"/>
+    <path d="m569 123 31 16c7 4 7 10-1 13l-39 2 9-31Z" fill="#C5D3CB"/>
+    <path d="M239 144h9m14-2h9m14-2h9m14-1h9m14-1h9m14-2h9m14-1h9m14-1h9" stroke="#819287" stroke-width="4" stroke-linecap="round"/>
+    <path d="m354 151 67-4m-54 9 62-4" stroke="#91A298" stroke-width="2" stroke-linecap="round"/>
+  </g>
+</svg>

@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Product Details | KTIMES COLLECTIONS</title>
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,900;1,400&family=Montserrat:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<!-- ========== TOP ANNOUNCEMENT BAR ========== -->
+<div class="top-bar">
+  <div class="top-bar-inner">
+    <span>🔥 FLASH SALE: UP TO 70% OFF SITEWIDE! PRICES AS MARKED</span>
+    <span class="countdown">14h:42m:19s</span>
+    <a class="shop-now" href="index.html?cat=all">SHOP ALL DEALS ›</a>
+  </div>
+</div>
+
+<!-- ========== MAIN NAVBAR ========== -->
+<nav class="main-nav" id="mainNav">
+  <div class="nav-row-1">
+    <!-- MOBILE HAMBURGER BUTTON -->
+    <button class="mobile-menu-btn" id="mobileMenuBtn" onclick="toggleMobileNav()" aria-label="Open mobile navigation">
+      <i class="fas fa-bars"></i>
+    </button>
+
+    <!-- LOGO -->
+    <div class="logo" onclick="window.location.href='index.html'">
+      <span class="logo-top">KTIMES</span>
+      <span class="logo-bottom">COLLECTIONS</span>
+    </div>
+
+    <!-- MAIN CATEGORY LINKS -->
+    <ul class="nav-menu">
+      <li class="nav-item"><a href="index.html">WOMEN</a></li>
+      <li class="nav-item"><a href="index.html?cat=womens-dresses">PLUS+CURVE</a></li>
+      <li class="nav-item"><a href="index.html?cat=mens-shirts">MEN</a></li>
+      <li class="nav-item"><a href="index.html?cat=sneakers">FOOTWEAR</a></li>
+      <li class="nav-item"><a href="index.html?cat=mens-jeans">DENIM</a></li>
+    </ul>
+
+    <!-- RIGHT ICONS -->
+    <div class="nav-icons">
+      <span class="region" title="Currency: Ghanaian Cedi">🇬🇭 GH</span>
+      <button id="accountBtn" onclick="onAccountClick()" title="Sign in to KTIMES COLLECTION" aria-label="Sign in to KTIMES COLLECTION">
+        <i class="far fa-user"></i>
+        <span id="accountIdentity">Sign in</span>
+      </button>
+      <button onclick="window.location.href='index.html?cat=wishlist'" title="Saved Wishlist" class="wishlist-nav-btn">
+        <i class="far fa-heart"></i>
+        <span class="wishlist-count" id="wishlistCount" style="display:none;">0</span>
+      </button>
+      <button class="cart-icon" id="cartBtn" title="Shopping Bag">
+        <i class="fas fa-shopping-bag"></i>
+        <span class="cart-count" id="cartCount">0</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="nav-row-2">
+    <a href="index.html">← Back to Store Home</a>
+    <a href="index.html?cat=womens-dresses">Dresses</a>
+    <a href="index.html?cat=sneakers">Sneakers</a>
+    <a href="index.html?cat=mens-jeans">Baggy Jeans</a>
+    <a href="index.html?cat=mens-shirts">Graphic Tees</a>
+    <a href="index.html?cat=mens-joggers">Joggers</a>
+  </div>
+</nav>
+
+<!-- ========== MOBILE NAV DRAWER ========== -->
+<div class="mobile-nav-backdrop" id="mobileNavBackdrop" onclick="closeMobileNav()"></div>
+<div class="mobile-nav-drawer" id="mobileNavDrawer">
+  <div class="mobile-nav-header">
+    <div class="logo">
+      <span class="logo-top">KTIMES</span>
+      <span class="logo-bottom">COLLECTIONS</span>
+    </div>
+    <button class="mobile-nav-close" onclick="closeMobileNav()">&times;</button>
+  </div>
+  
+  <div class="mobile-nav-links">
+    <a href="index.html"><i class="fas fa-home"></i> Home</a>
+    <a href="index.html?cat=all"><i class="fas fa-fire" style="color:var(--bf-red);"></i> Flash Deals & Sale</a>
+    <a href="index.html?cat=womens-dresses"><i class="fas fa-female"></i> Women's Dresses</a>
+    <a href="index.html?cat=mens-shirts"><i class="fas fa-tshirt"></i> Men's Streetwear Tops</a>
+    <a href="index.html?cat=sneakers"><i class="fas fa-shoe-prints"></i> Sneakers & Footwear</a>
+    <a href="index.html?cat=birkenstock"><i class="fas fa-socks"></i> Birkenstock Slides</a>
+    <a href="index.html?cat=mens-jeans"><i class="fas fa-vest"></i> Baggy Denim & Jeans</a>
+    <a href="index.html?cat=mens-joggers"><i class="fas fa-running"></i> Fleece Joggers</a>
+    <a href="index.html?cat=womens-bags"><i class="fas fa-shopping-bag"></i> Luxury Handbags</a>
+    <a href="index.html?cat=mens-watches"><i class="fas fa-clock"></i> Chronograph Watches</a>
+    <a href="index.html?cat=wishlist"><i class="fas fa-heart" style="color:var(--bf-red);"></i> Saved Wishlist</a>
+  </div>
+
+  <div class="mobile-nav-footer">
+    <div class="mobile-currency"><i class="fas fa-coins"></i> Currency: <strong>Ghana Cedi (GH₵)</strong></div>
+    <button class="mobile-wa-direct" onclick="sendWhatsAppOrder()"><i class="fab fa-whatsapp"></i> Chat on WhatsApp</button>
+  </div>
+</div>
+
+<!-- ========== STANDALONE PDP CONTENT ========== -->
+<main class="pdp-container" id="pdp-content">
+  <div class="breadcrumbs">
+    <a href="index.html">Home</a> &gt; <a href="index.html" id="pdp-breadcrumb-cat">Category</a> &gt; <span id="pdp-breadcrumb-name">Product</span>
+  </div>
+
+  <div class="pdp-grid">
+    <!-- LEFT: Main image -->
+    <div class="pdp-gallery">
+      <div class="main-image-container">
+        <img id="pdp-main-image" src="" alt="Product Image" onerror="this.src='https://images.unsplash.com/photo-1523381210434-271e8be1f52b?w=800&q=80'">
+      </div>
+    </div>
+
+    <!-- RIGHT: Product info -->
+    <div class="pdp-info">
+      <h1 id="pdp-title">PRODUCT TITLE</h1>
+      
+      <div class="pdp-price-container">
+        <span class="pdp-price" id="pdp-price">GH₵ 0.00</span>
+        <span class="pdp-original-price" id="pdp-original-price">GH₵ 0.00</span>
+        <span class="modal-savings-tag" id="pdp-sale-badge">Save 30%</span>
+      </div>
+      
+      <p class="promo-line">🔥 Flash Deal Active · GH₵ <span id="pdp-promo-price">0.00</span> with code: <b>KTIMES10</b></p>
+      <p id="pdp-desc" style="font-size:13px; color:#555; line-height:1.6; margin-bottom:20px;"></p>
+
+      <!-- COLOUR SELECTION -->
+      <div class="selector-group">
+        <label>Colour: <strong id="selected-color">Select Color</strong></label>
+        <div class="color-options">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- SIZE SELECTION (Shoe vs Dress vs Pants vs Tops) -->
+      <div class="selector-group">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <label style="margin-bottom:0;">Size: <strong id="selected-size" style="color:var(--bf-red);">Select a Size</strong></label>
+          <button type="button" class="size-guide-btn" onclick="openSizeGuide()">
+            <i class="fas fa-ruler-combined"></i> Size Guide
+          </button>
+        </div>
+        <div class="size-options">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- QUANTITY -->
+      <div class="selector-group">
+        <label>Quantity:</label>
+        <div class="quantity-selector">
+          <button type="button" onclick="changeQty(-1)">−</button>
+          <input type="number" id="pdp-qty" value="1" min="1" max="10" readonly>
+          <button type="button" onclick="changeQty(1)">+</button>
+        </div>
+        <span style="font-size:12px; color:#27ae60; margin-left:14px; font-weight:700;"><i class="fas fa-check-circle"></i> In Stock (Accra Warehouse)</span>
+      </div>
+
+      <!-- ACTIONS -->
+      <div class="pdp-actions">
+        <button class="btn-add-bag" onclick="addPdpToCart()">
+          <i class="fas fa-shopping-bag"></i> ADD TO BAG
+        </button>
+        <button class="btn-buy-now" onclick="buyNowWithPaystack()">
+          <i class="fas fa-lock"></i> Buy now · Card / MoMo
+        </button>
+      </div>
+
+      <div class="modal-perks">
+        <div class="perk-item"><i class="fas fa-truck-fast"></i> Ghana delivery fee paid directly to the courier</div>
+        <div class="perk-item"><i class="fas fa-rotate"></i> 7-Day Hassle-Free Size Exchanges in Accra & Kumasi</div>
+        <div class="perk-item"><i class="fas fa-shield-alt"></i> Genuine Quality Guarantee & Verified Fit</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SUGGESTED PRODUCTS -->
+  <section class="suggested-section">
+    <h2 class="section-heading">YOU MAY ALSO LIKE</h2>
+    <div class="product-grid" id="suggested-grid"></div>
+  </section>
+</main>
+
+<!-- ==========================================
+     FASHION NOVA AESTHETIC FOOTER (100% REPLICA)
+     ========================================== -->
+<footer class="fn-footer">
+  <div class="fn-footer-container">
+    <div class="fn-footer-grid">
+      
+      <!-- COL 1: APP DOWNLOAD -->
+      <div class="fn-fcol fn-fcol-app">
+        <h4 class="fn-fcol-title">SHOP FASTER WITH THE APP</h4>
+        <div class="fn-app-badges">
+          <a href="javascript:void(0)" class="fn-app-btn" onclick="toast('KTIMES iOS App arriving soon on the App Store!', 'info');" aria-label="Download on App Store">
+            <i class="fab fa-apple"></i>
+            <div class="fn-app-btn-text">
+              <span class="fn-app-sub">Download on the</span>
+              <span class="fn-app-main">App Store</span>
+            </div>
+          </a>
+          <a href="javascript:void(0)" class="fn-app-btn" onclick="toast('KTIMES Android App arriving soon on Google Play!', 'info');" aria-label="Get it on Google Play">
+            <i class="fab fa-google-play"></i>
+            <div class="fn-app-btn-text">
+              <span class="fn-app-sub">GET IT ON</span>
+              <span class="fn-app-main">Google Play</span>
+            </div>
+          </a>
+        </div>
+      </div>
+
+      <!-- COL 2: HELP -->
+      <div class="fn-fcol">
+        <h4 class="fn-fcol-title">HELP</h4>
+        <ul class="fn-flist">
+          <li><a onclick="openInfoModal('help')">Help Center</a></li>
+          <li><a onclick="openInfoModal('track')">Track Order</a></li>
+          <li><a href="shipping.html">Shipping Info</a></li>
+          <li><a onclick="openInfoModal('returns')">Returns</a></li>
+          <li><a onclick="openInfoModal('contact')">Contact Us</a></li>
+        </ul>
+      </div>
+
+      <!-- COL 3: COMPANY -->
+      <div class="fn-fcol">
+        <h4 class="fn-fcol-title">COMPANY</h4>
+        <ul class="fn-flist">
+          <li><a href="careers.html">Careers</a></li>
+          <li><a href="index.html?view=about">About</a></li>
+          <li><a onclick="openInfoModal('stores')">Stores</a></li>
+          <li><a href="ambassador.html">Ambassador Program</a></li>
+        </ul>
+      </div>
+
+      <!-- COL 4: QUICK LINKS -->
+      <div class="fn-fcol">
+        <h4 class="fn-fcol-title">QUICK LINKS</h4>
+        <ul class="fn-flist">
+          <li><a onclick="openInfoModal('blog')">Blog</a></li>
+          <li><a onclick="openSizeGuide()">Size Guide</a></li>
+          <li><a onclick="openInfoModal('sitemap')">Sitemap</a></li>
+          <li><a onclick="openInfoModal('giftcards')">Gift Cards</a></li>
+          <li><a onclick="openInfoModal('giftcard-balance')">Check Gift Card Balance</a></li>
+        </ul>
+      </div>
+
+      <!-- COL 5: SIGN UP FOR DISCOUNTS + UPDATES -->
+      <div class="fn-fcol fn-fcol-signup">
+        <h4 class="fn-fcol-title">SIGN UP FOR DISCOUNTS + UPDATES</h4>
+        
+        <form class="fn-signup-form" onsubmit="event.preventDefault(); handleFooterNewsletter();">
+          <div class="fn-input-pill">
+            <input type="text" id="footerSignupInput" placeholder="Phone Number or Email" required>
+            <button type="submit" class="fn-submit-arrow" aria-label="Submit newsletter subscription">
+              <i class="fas fa-chevron-right"></i>
+            </button>
+          </div>
+        </form>
+
+        <p class="fn-disclaimer">
+          By signing up for email, you agree to Fashion Nova's <a onclick="openInfoModal('terms')">Terms of Service</a> and <a onclick="openInfoModal('privacy')">Privacy Policy</a>.
+        </p>
+
+        <p class="fn-disclaimer">
+          By signing up via text, you agree to receive recurring automated promotional and personalized marketing and informational text messages and prerecorded and artificial voice calls (e.g., cart reminders) from Fashion Nova at the cell number used when signing up. Consent is not a condition of any purchase. Reply HELP for help and STOP to cancel. Msg frequency varies. Msg and data rates may apply. By signing up you agree to our <a onclick="openInfoModal('terms')">Terms</a> and <a onclick="openInfoModal('privacy')">Privacy Policy</a>.
+        </p>
+
+        <div class="fn-social-row">
+          <a href="https://instagram.com" target="_blank" rel="noopener" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+          <a href="https://tiktok.com" target="_blank" rel="noopener" aria-label="TikTok"><i class="fab fa-tiktok"></i></a>
+          <a href="https://youtube.com" target="_blank" rel="noopener" aria-label="YouTube"><i class="fab fa-youtube"></i></a>
+          <a href="https://snapchat.com" target="_blank" rel="noopener" aria-label="Snapchat"><i class="fab fa-snapchat"></i></a>
+          <a href="https://facebook.com" target="_blank" rel="noopener" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+          <a href="https://pinterest.com" target="_blank" rel="noopener" aria-label="Pinterest"><i class="fab fa-pinterest-p"></i></a>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- BOTTOM BAR -->
+    <div class="fn-bottom-bar">
+      <div class="fn-copyright">
+        © 2026 Fashion Nova, LLC All Rights Reserved
+      </div>
+      <div class="fn-legal-links">
+        <a onclick="openInfoModal('promo-terms')">Promo T&Cs</a>
+        <a onclick="openInfoModal('privacy')">Privacy Policy</a>
+        <a onclick="openInfoModal('terms')">Terms of Service</a>
+        <a onclick="openInfoModal('supply-chain')">CA Supply Chains Act</a>
+        <a onclick="openInfoModal('privacy-choices')" class="fn-privacy-link">
+          Your privacy choices
+          <svg class="fn-privacy-toggle-icon" viewBox="0 0 26 12" width="26" height="12" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M7 1h12a5 5 0 0 1 0 10H7A5 5 0 0 1 7 1z" fill="#0070d2"/>
+            <path d="M19 10a4 4 0 1 0 0-8 4 4 0 0 0 0 8z" fill="#fff"/>
+            <path d="M7.5 4.5l2 2 3.5-3.5" stroke="#fff" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- FLOATING SCROLL TO TOP (Fashion Nova Style) -->
+<button id="fnScrollTop" class="fn-scroll-top" onclick="window.scrollTo({top:0, behavior:'smooth'})" aria-label="Scroll to top" title="Scroll to top">
+  <i class="fas fa-chevron-up"></i>
+</button>
+
+<!-- ==========================================
+     GENERIC INFO MODAL
+     ========================================== -->
+<div class="modal-backdrop" id="infoBackdrop" onclick="closeInfoModal()"></div>
+<div class="info-modal" id="infoModal" role="dialog" aria-modal="true">
+  <button class="modal-close-btn" onclick="closeInfoModal()">&times;</button>
+  <h3 id="infoModalTitle">Help Center</h3>
+  <div class="info-body" id="infoModalBody"></div>
+</div>
+
+<!-- ===================================================
+     PRODUCT SELECTION MODAL (If suggested item clicked)
+     =================================================== -->
+<div class="modal-backdrop" id="productModalBackdrop" onclick="closeProductModal()"></div>
+<div class="product-modal" id="productModal" role="dialog" aria-modal="true">
+  <button class="modal-close-btn" onclick="closeProductModal()">&times;</button>
+  <div class="modal-body">
+    <div class="modal-gallery">
+      <div class="modal-main-img-wrap">
+        <span class="modal-badge" id="modalBadge">30% OFF</span>
+        <button class="modal-wishlist-btn" onclick="toggleWishlist(STATE.currentModalProduct ? STATE.currentModalProduct.id : 1, this)">
+          <i class="far fa-heart" id="modalWishIcon"></i>
+        </button>
+        <img id="modalMainImage" src="" alt="Product view" class="modal-main-img" onerror="this.src='https://images.unsplash.com/photo-1523381210434-271e8be1f52b?w=600&q=80'">
+      </div>
+    </div>
+    <div class="modal-details">
+      <div class="modal-cat-tag" id="modalCatTag">KTIMES STREETWEAR</div>
+      <h2 class="modal-title" id="modalProductTitle">Product Title</h2>
+      <div class="modal-price-row">
+        <span class="modal-price" id="modalPrice">GH₵ 0.00</span>
+        <span class="modal-orig-price" id="modalOrigPrice">GH₵ 0.00</span>
+        <span class="modal-savings-tag" id="modalSavings">Save 25%</span>
+      </div>
+      <div class="modal-comp-note">Comp. Value: <span id="modalCompValue">GH₵ 0.00</span></div>
+      <div class="modal-urgency">
+        <span class="pulse-dot"></span>
+        <span id="modalUrgencyText"><strong>High Demand:</strong> 18 people viewing this item right now</span>
+      </div>
+      <p id="modalProductDesc" style="font-size:12px; color:#666; line-height:1.5; margin-bottom:14px;"></p>
+      <hr class="modal-divider">
+      <div class="option-block">
+        <div class="option-header">
+          <span class="option-label">Color: <strong id="modalColorName">Black</strong></span>
+        </div>
+        <div class="color-swatches" id="modalColorSwatches"></div>
+      </div>
+      <div class="option-block" id="modalSizeBlock">
+        <div class="option-header">
+          <span class="option-label" id="modalSizeTypeHeader">Size:</span>
+          <span id="modalSizeName" class="size-unselected">Please select a size</span>
+          <button type="button" class="size-guide-btn" onclick="openSizeGuide()">
+            <i class="fas fa-ruler-combined"></i> Size Guide
+          </button>
+        </div>
+        <div class="size-chips" id="modalSizeChips"></div>
+        <div class="size-error-msg" id="modalSizeError" style="display:none;">
+          <i class="fas fa-exclamation-circle"></i> Please select a size before adding to bag!
+        </div>
+      </div>
+      <div class="option-block">
+        <div class="option-header">
+          <span class="option-label">Quantity:</span>
+          <span class="stock-status" id="modalStockStatus"><i class="fas fa-check-circle"></i> In Stock</span>
+        </div>
+        <div class="qty-row">
+          <div class="qty-picker">
+            <button type="button" class="qty-btn" onclick="changeModalQty(-1)">−</button>
+            <input type="number" id="modalQtyInput" value="1" min="1" max="10" readonly>
+            <button type="button" class="qty-btn" onclick="changeModalQty(1)">+</button>
+          </div>
+          <div class="qty-subtotal-hint">Item Total: <strong id="modalItemTotal">GH₵ 0.00</strong></div>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-add-bag" onclick="addModalProductToCart()">
+          <i class="fas fa-shopping-bag"></i> ADD TO BAG
+        </button>
+        <button type="button" class="btn-buy-now" onclick="buyModalWithPaystack()">
+          <i class="fas fa-lock"></i> Buy now · Card / MoMo
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================================================
+     SIZE GUIDE MODAL
+     =================================================== -->
+<div class="modal-backdrop" id="sizeGuideBackdrop" onclick="closeSizeGuide()"></div>
+<div class="size-guide-modal" id="sizeGuideModal">
+  <button class="modal-close-btn" onclick="closeSizeGuide()">&times;</button>
+  <h3><i class="fas fa-ruler-combined"></i> KTIMES Official Fit & Size Guide</h3>
+  <div class="sg-tabs">
+    <button class="sg-tab active" data-tab="shoes" onclick="switchSgTab('shoes', this)">Shoes & Footwear</button>
+    <button class="sg-tab" data-tab="women" onclick="switchSgTab('women', this)">Women's Dresses & Fits</button>
+    <button class="sg-tab" data-tab="pants" onclick="switchSgTab('pants', this)">Pants & Baggy Jeans</button>
+    <button class="sg-tab" data-tab="men" onclick="switchSgTab('men', this)">Men's Shirts & Tops</button>
+  </div>
+  <div class="sg-content" id="sgContent"></div>
+</div>
+
+<!-- ===================================================
+     CART DRAWER
+     =================================================== -->
+<div class="backdrop" id="backdrop" onclick="closeCart()"></div>
+<div class="cart" id="cart">
+  <div class="c-head">
+    <h2>Your Bag (<span id="cartDrawerCount">0</span>)</h2>
+    <button id="closeCartBtn" onclick="closeCart()">&times;</button>
+  </div>
+  <div id="cartItems"></div>
+  
+  <div class="cart-coupon-box">
+    <div class="coupon-input-group">
+      <input type="text" id="couponInput" placeholder="Promo code (e.g. KTIMES10)">
+      <button type="button" onclick="applyCouponCode()">Apply</button>
+    </div>
+    <div class="coupon-tag-hint">Try: <b>KTIMES10</b> (10% off) or <b>KTIMES20</b> (20% off)</div>
+  </div>
+
+  <div class="c-bottom">
+    <div class="cart-discount-line" id="cartDiscountLine" style="display:none;">
+      <span>Voucher Discount</span>
+      <span id="cartDiscountValue" style="color:var(--bf-red); font-weight:800;">- GH₵ 0.00</span>
+      <button class="remove-coupon-btn" onclick="removeCouponCode()">×</button>
+    </div>
+    <div class="c-summary">
+      <span>Subtotal</span>
+      <span id="subtotal">GH₵ 0.00</span>
+    </div>
+    <p class="shipping-checkout-note">Online payment covers items only. Arrange and pay delivery directly with your assigned rider or carrier. <a href="shipping.html">Choose your destination and request a carrier connection.</a></p>
+    <div class="pay-methods">
+      <p class="pay-methods-title">Pay with Visa, Mastercard, MTN MoMo, or GhanaPay</p>
+      <label class="pay-email-label">Receipt email
+        <input type="email" id="checkoutEmail" placeholder="you@email.com" autocomplete="email">
+      </label>
+      <div class="pay-channel-row">
+        <label><input type="radio" name="payChannel" value="mobile_money" checked> MTN MoMo / GhanaPay</label>
+        <label><input type="radio" name="payChannel" value="card"> Visa / Mastercard</label>
+      </div>
+      <p class="pay-momo-note">Store MoMo &amp; GhanaPay: <strong>0557584205</strong></p>
+    </div>
+    <button class="paystack-btn" onclick="initiatePaystackCheckout()">
+      <i class="fas fa-lock"></i> Pay securely with Paystack
+    </button>
+  </div>
+</div>
+
+<!-- ==========================================
+     CUSTOMER ACCOUNT MODAL
+     ========================================== -->
+<div id="loginModal" onclick="if(event.target===this) closeLoginModal()">
+  <div class="fn-card">
+    <button type="button" class="fn-close" onclick="closeLoginModal()" title="Close">&times;</button>
+
+    <!-- EMAIL SIGN IN -->
+    <div class="fn-step active" id="fn-step-email">
+      <h2 class="fn-title">KTIMES COLLECTION</h2>
+      <p class="fn-sub">Enter your email and we’ll send you a secure code to continue.</p>
+      <label class="fn-field-label" for="fnName">Full name <span>(optional, for your initials)</span></label>
+      <input type="text" id="fnName" class="fn-input" placeholder="e.g. Felix Agyire" autocomplete="name" maxlength="80">
+      <label class="fn-field-label" for="fnEmail">Email address</label>
+      <input type="email" id="fnEmail" class="fn-input" placeholder="you@example.com" autocomplete="email" required onkeydown="if(event.key==='Enter') fnContinueFromEmail()">
+      <p id="fnEmailMessage" class="fn-msg" aria-live="polite"></p>
+      <button id="fnContinueEmail" class="fn-btn ready" type="button" onclick="fnContinueFromEmail()">Continue</button>
+      <p class="fn-legal">By continuing, you agree to our <a onclick="showAccountSection('privacy')">Privacy Policy</a> and <a onclick="showAccountSection('terms')">Terms and Conditions</a>.</p>
+    </div>
+
+    <!-- VERIFY EMAIL CODE -->
+    <div class="fn-step" id="fn-step-otp">
+      <h2 class="fn-title">Enter your code</h2>
+      <p class="fn-sub">We sent a 6-digit sign-in code to <b id="fnOtpTarget">your email</b>.</p>
+      <label class="fn-field-label" for="fnOtp">Verification code</label>
+      <input type="text" id="fnOtp" class="fn-input fn-code-input" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000" oninput="fnCheckOtp()" onkeydown="if(event.key==='Enter') fnVerifyOtp()">
+      <p id="fnOtpHint" class="fn-msg" aria-live="polite"></p>
+      <button id="fnVerifyOtpButton" class="fn-btn" type="button" onclick="fnVerifyOtp()">Verify and continue</button>
+      <button id="fnResendCode" class="fn-link fn-resend" type="button" onclick="fnResendCode()">Resend code</button>
+      <div class="fn-back-row"><button class="fn-link" type="button" onclick="fnShowEmail()">Change email</button></div>
+    </div>
+
+    <!-- SIGNED-IN ACCOUNT -->
+    <div class="fn-step" id="fn-step-account">
+      <h2 class="fn-title">Your KTIMES COLLECTION account</h2>
+      <p class="fn-account-name" id="fnAccountName"></p>
+      <p class="fn-account-detail" id="fnAccountDetail"></p>
+      <div id="fnAccountNameForm" style="display:none;">
+        <label class="fn-field-label" for="fnAccountNameInput">Full name for your initials</label>
+        <input type="text" id="fnAccountNameInput" class="fn-input" placeholder="e.g. Felix Agyire" autocomplete="name" maxlength="80">
+        <button class="fn-btn ready" type="button" onclick="fnSaveAccountName()">Save name</button>
+        <p id="fnAccountNameMessage" class="fn-msg" aria-live="polite"></p>
+      </div>
+      <div class="fn-menu-item" onclick="showAccountSection('orders')"><i class="fas fa-box"></i> My orders <span class="chev">›</span></div>
+      <div class="fn-menu-item" onclick="showAccountSection('myinfo')"><i class="fas fa-pen"></i> My Info <span class="chev">›</span></div>
+      <button class="fn-btn ready" type="button" onclick="handleLogout()">Sign out</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========== TOAST ========== -->
+<div id="toast" class="toast"></div>
+
+<!-- ==========================================
+     JAVASCRIPT
+     ========================================== -->
+<script src="script.js" defer></script>
+</body>
+</html>

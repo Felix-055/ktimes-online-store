@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>KTIMES - Upload Pictures</title>
+<style>
+ body{font-family:Arial;background:#111;color:#fff;padding:20px}
+ h1{color:#D4AF37}
+ .hint{background:#2a2a2a;padding:12px;border-radius:8px;margin-bottom:20px;font-size:14px}
+ .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:15px}
+ .card{background:#1c1c1c;border:1px solid #333;border-radius:10px;padding:12px;text-align:center}
+ .card h3{font-size:14px;margin-bottom:8px;color:#D4AF37}
+ .thumb{width:100%;height:180px;object-fit:cover;background:#000;border-radius:6px;margin-bottom:8px}
+ .empty{width:100%;height:180px;background:#000;border:2px dashed #444;border-radius:6px;display:flex;align-items:center;justify-content:center;color:#666;margin-bottom:8px}
+ input[type=file]{display:none}
+ .btn{background:#D4AF37;color:#000;padding:8px 14px;border-radius:6px;font-weight:bold;cursor:pointer;display:inline-block;font-size:13px}
+ .status{font-size:12px;margin-top:6px;color:#2ecc71}
+ 
+ /* Special styles for the Banner and Joggers boxes */
+ .banner-box { border: 3px solid #2ecc71 !important; background: #1a332a; }
+ .banner-box h3 { color: #2ecc71 !important; font-size: 16px !important; font-weight: bold !important; }
+</style>
+</head>
+<body>
+<h1>📸 Upload Your Product Pictures</h1>
+<div class="hint">
+ Click <b>Choose Photo</b> on each card. <br>
+ 👀 The <b>Home Banner</b> box is at the very bottom (highlighted in green).<br>
+ 👀 The <b>Heavy Joggers</b> box is also highlighted in green.
+</div>
+<div class="grid" id="grid"></div>
+
+<script>
+var products = [
+ {id:1, name:"Design Short Sleeves"},
+ {id:2, name:"Plain T-Shirt"},
+ {id:3, name:"Vintage Official Shirt"},
+ {id:4, name:"Quarter Zip Top"},
+ {id:5, name:"Heavy Design T-shirt"},
+ {id:6, name:"Baggy Jeans"},
+ {id:7, name:"Heavy Joggers", isJoggers:true, placeholder:"https://images.unsplash.com/photo-1552902865-b72c031ac5ea?w=300&q=80"},
+ {id:8, name:"Men's Fashion Cap"},
+ {id:9, name:"Quality Sneakers"},
+ {id:10, name:"Birkenstock Classic"},
+ {id:11, name:"Women Dress"},
+ {id:12, name:"Women's Handbag"},
+ {id:13, name:"Women's Comfort Slippers"},
+ {id:14, name:"Men's Watch"},
+ {id:15, name:"Men's Boxers"},
+ {id:16, name:"Men's Singlet"}
+];
+var grid = document.getElementById('grid');
+
+function makeCard(id, name, isBanner, isJoggers, placeholderImg){
+ var c = document.createElement('div');
+ // Apply green border if it's the banner or the joggers
+ c.className = 'card' + (isBanner ? ' banner-box' : '') + (isJoggers ? ' banner-box' : '');
+ 
+ // THIS IS THE KEY: Banner saves as 'ktimes_banner', products save as 'ktimes_img_X'
+ var key = isBanner ? 'ktimes_banner' : 'ktimes_img_' + id;
+ var saved = localStorage.getItem(key);
+ 
+ var title = isBanner ? '🏠 HOME BANNER (Upload Here)' : (isJoggers ? '👖 HEAVY JOGGERS' : name);
+ 
+ var imageHtml = saved 
+   ? '<img class="thumb" src="' + saved + '">' 
+   : (placeholderImg ? '<img class="thumb" src="' + placeholderImg + '" style="opacity:0.6">' : '<div class="empty">No photo yet</div>');
+
+ c.innerHTML = '<h3>' + title + '</h3>' + imageHtml +
+  '<label class="btn">Choose Photo<input type="file" accept="image/*"></label>' +
+  '<div class="status"></div>';
+
+ var inp = c.querySelector('input');
+ inp.addEventListener('change', function(e){
+  var f = e.target.files[0]; if(!f) return;
+  var reader = new FileReader();
+  reader.onload = function(ev){
+   var img = new Image();
+   img.onload = function(){
+    // Banner gets higher quality (1920px), products get standard (600px)
+    var max = isBanner ? 1920 : 600;
+    var quality = isBanner ? 0.9 : 0.7;
+    var w = img.width, h = img.height;
+    if(w > max){ h = h * max / w; w = max; }
+    var cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+    cv.getContext('2d').drawImage(img, 0, 0, w, h);
+    var data = cv.toDataURL('image/jpeg', quality);
+    try { localStorage.setItem(key, data); } catch(err){ alert('Photo too big'); return; }
+    
+    var t = c.querySelector('.thumb, .empty');
+    var im = document.createElement('img'); im.className='thumb'; im.src=data; t.replaceWith(im);
+    c.querySelector('.status').textContent = '✅ Saved!';
+   };
+   img.src = ev.target.result;
+  };
+  reader.readAsDataURL(f);
+ });
+ grid.appendChild(c);
+}
+
+// 1. Create all the product boxes
+products.forEach(function(p){ makeCard(p.id, p.name, false, p.isJoggers, p.placeholder); });
+
+// 2. THIS IS THE LINE YOU ASKED FOR! It creates the Home Banner box at the bottom.
+makeCard(0, '', true, false);
+
+</script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}KTIMES COLLECTIONS | Premium Fashion in Ghana{% endblock %}
+{% block content %}
+<section class="min-h-[520px] bg-neutral-950 text-white">
+  <div class="mx-auto flex min-h-[520px] max-w-[1440px] items-end px-5 py-16 lg:px-8">
+    <div>
+      <p class="mb-4 text-xs font-bold uppercase tracking-[0.35em] text-neutral-300">New Season Drop</p>
+      <h1 class="max-w-3xl text-5xl font-black uppercase leading-[0.92] tracking-tight sm:text-7xl">Own Every<br>Look</h1>
+      <a href="{{ url_for('jackets') }}" class="mt-8 inline-block bg-white px-8 py-4 text-xs font-black uppercase tracking-widest text-black">Shop New Arrivals</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

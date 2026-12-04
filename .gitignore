@@ -1,0 +1,26 @@
+# Environment files and local credentials
+**/.env*
+!**/.env.example
+
+# Dependencies and generated build output
+**/node_modules/
+**/.next/
+**/.vercel/
+**/.firebase/
+**/dist/
+**/build/
+**/coverage/
+**/*.tsbuildinfo
+
+# Python local environments and bytecode
+**/__pycache__/
+**/.venv/
+**/venv/
+**/*.py[cod]
+
+# Local temporary files
+/scratch/
+**/*.log
+**/.DS_Store
+**/Thumbs.db
+**/desktop.ini

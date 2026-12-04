@@ -1,0 +1,11 @@
+<div class="mt-10 grid grid-cols-2 gap-4 lg:grid-cols-4">
+  {% for item in range(1, 9) %}
+    <article class="group">
+      <div class="aspect-[3/4] bg-neutral-100 transition group-hover:bg-neutral-200"></div>
+      <div class="pt-3">
+        <h2 class="text-xs font-bold uppercase tracking-wider">New Arrival {{ item }}</h2>
+        <p class="mt-1 text-sm font-semibold">GH₵ {{ 150 + item * 25 }}</p>
+      </div>
+    </article>
+  {% endfor %}
+</div>

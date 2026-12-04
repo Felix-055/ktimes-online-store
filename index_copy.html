@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KTIMES COLLECTIONS | Premium Streetwear</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="stylesheet" href="style.css">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://js.paystack.co/v1/inline.js"></script>
+</head>
+<body>
+
+    <!-- 1. PRELOADER (Shows while site loads) -->
+    <div id="preloader">
+        <div class="loader"></div>
+    </div>
+
+    <!-- 2. SCROLLING MARQUEE -->
+    <div class="marquee-container">
+        <div class="marquee-content">
+            <span>NEW ARRIVALS • </span><span>DELIVERY FEE PAID TO COURIER • </span><span>EXCLUSIVE DROP • </span><span>STYLE • COMFORT • CONFIDENCE • </span>
+            <span>NEW ARRIVALS • </span><span>DELIVERY FEE PAID TO COURIER • </span><span>EXCLUSIVE DROP • </span><span>STYLE • COMFORT • CONFIDENCE • </span>
+        </div>
+    </div>
+
+    <!-- 3. HEADER -->
+    <header id="mainHeader">
+        <div class="header-main">
+            <div class="logo">KTIMES<span>COLLECTIONS</span></div>
+            <nav class="main-nav">
+                <a href="#" onclick="filterCategory('all', null)">Home</a>
+                <a href="#" onclick="filterCategory('womens-dresses', null)">Women</a>
+                <a href="#" onclick="filterCategory('mens-shirts', null)">Men</a>
+            </nav>
+            <div class="header-icons">
+                <div class="search-box">
+                    <span style="position:absolute;left:15px;top:12px;color:#888;"><i class="fas fa-search"></i></span>
+                    <input type="text" id="searchInput" placeholder="Search..." style="padding-left:40px;">
+                </div>
+                <button class="icon-btn" id="cartBtn"><i class="fas fa-shopping-bag"></i> <span class="cart-count" id="cartCount">0</span></button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 4. HERO BANNER -->
+    <section class="hero">
+        <img class="hero-image" id="bannerImg" src="" alt="KTimes Banner">
+        
+    </section>
+
+    <!-- 5. SHOP NOW BAR -->
+    <div class="shop-now-bar">
+        <a href="#shop" class="shop-now-btn">SHOP THE COLLECTION</a>
+    </div>
+
+    <!-- 6. CATEGORY TABS -->
+    <div class="category-nav">
+        <div class="category-container">
+            <button class="cat-btn active" onclick="filterCategory('all', this)">All Items</button>
+            <button class="cat-btn" onclick="filterCategory('mens-shirts', this)">Men's Shirts</button>
+            <button class="cat-btn" onclick="filterCategory('mens-jeans', this)">Jeans</button>
+            <button class="cat-btn" onclick="filterCategory('mens-joggers', this)">Joggers</button>
+            <button class="cat-btn" onclick="filterCategory('mens-caps', this)">Men's Caps</button>
+            <button class="cat-btn" onclick="filterCategory('sneakers', this)">Sneakers</button>
+            <button class="cat-btn" onclick="filterCategory('birkenstock', this)">Birkenstock</button>
+            <button class="cat-btn" onclick="filterCategory('womens-dresses', this)">Women Dresses</button>
+            <button class="cat-btn" onclick="filterCategory('womens-bags', this)">Women Bags</button>
+            <button class="cat-btn" onclick="filterCategory('womens-slippers', this)">Slippers</button>
+            <button class="cat-btn" onclick="filterCategory('mens-watches', this)">Watches</button>
+            <button class="cat-btn" onclick="filterCategory('mens-underwear', this)">Underwear</button>
+        </div>
+    </div>
+
+    <!-- 7. SHOP SECTION -->
+    <section class="shop" id="shop">
+        <div class="section-title reveal">
+            <h2 id="categoryTitle">Latest Drops</h2>
+            <p>Curated for the bold.</p>
+        </div>
+        <div class="product-grid" id="productGrid"></div>
+    </section>
+
+    <!-- 8. NEW: WHY CHOOSE US (Trust Section) -->
+    <section class="features reveal">
+        <div class="feature-box">
+            <i class="fas fa-shipping-fast"></i>
+            <h3>Local Delivery</h3>
+            <p>Pay the delivery courier on arrival</p>
+        </div>
+        <div class="feature-box">
+            <i class="fas fa-gem"></i>
+            <h3>Premium Quality</h3>
+            <p>100% Authentic Materials</p>
+        </div>
+        <div class="feature-box">
+            <i class="fas fa-headset"></i>
+            <h3>24/7 Support</h3>
+            <p>Chat with us anytime</p>
+        </div>
+    </section>
+
+    <!-- 9. NEW: TESTIMONIALS -->
+    <section class="testimonials reveal">
+        <div class="section-title">
+            <h2>What Our Clients Say</h2>
+            <p>Real reviews from real style icons.</p>
+        </div>
+        <div class="testi-grid">
+            <div class="testi-card">
+                <div class="stars">★★★★★</div>
+                <p>"The quality of the joggers is insane. Fits perfectly and the delivery was super fast. KTIMES is my go-to now!"</p>
+                <h4>- Kwame A.</h4>
+            </div>
+            <div class="testi-card">
+                <div class="stars">★★★★★</div>
+                <p>"I bought the vintage shirt for a party and got so many compliments. The fabric feels very premium."</p>
+                <h4>- Ama S.</h4>
+            </div>
+            <div class="testi-card">
+                <div class="stars">★★★★★</div>
+                <p>"Customer service is top-notch. They helped me pick the right size and the sneakers look exactly like the picture."</p>
+                <h4>- Yaw D.</h4>
+            </div>
+        </div>
+    </section>
+
+    <!-- 10. NEW: INSTAGRAM FEED MOCKUP -->
+    <section class="insta-feed reveal">
+        <div class="section-title">
+            <h2>Follow Us @ktimescollections</h2>
+            <p>Tag us to be featured.</p>
+        </div>
+        <div class="insta-grid">
+            <div class="insta-item" style="background-image: url('https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=400&q=80');"></div>
+            <div class="insta-item" style="background-image: url('https://images.unsplash.com/photo-1523398002811-999ca8dec234?w=400&q=80');"></div>
+            <div class="insta-item" style="background-image: url('https://images.unsplash.com/photo-1483985988355-763728e1935b?w=400&q=80');"></div>
+            <div class="insta-item" style="background-image: url('https://images.unsplash.com/photo-1516257984-b1b4d707412e?w=400&q=80');"></div>
+        </div>
+    </section>
+
+    <!-- 11. FOOTER -->
+    <footer>
+        <div class="footer-grid">
+            <div class="footer-col">
+                <h4>KTIMES</h4>
+                <p>Redefining streetwear with premium quality and timeless design. Style, Comfort, Confidence.</p>
+                <div class="social-icons">
+                    <a href="#"><i class="fab fa-instagram"></i></a>
+                    <a href="#"><i class="fab fa-facebook-f"></i></a>
+                    <a href="#"><i class="fab fa-twitter"></i></a>
+                    <a href="#"><i class="fab fa-tiktok"></i></a>
+                </div>
+            </div>
+            <div class="footer-col">
+                <h4>Shop</h4>
+                <a href="#">Men</a><a href="#">Women</a><a href="#">Accessories</a><a href="#">New Arrivals</a>
+            </div>
+            <div class="footer-col">
+                <h4>Support</h4>
+                <a href="#">Contact Us</a><a href="#">Shipping Policy</a><a href="#">Returns</a><a href="#">FAQ</a>
+            </div>
+        </div>
+        <div class="copyright">© 2026 KTIMES COLLECTIONS. All Rights Reserved.</div>
+    </footer>
+
+    <!-- FLOATING BUTTONS -->
+    <a href="#" id="floatWa" target="_blank" class="float-wa"><i class="fab fa-whatsapp"></i></a>
+    <button id="backToTop" class="back-to-top"><i class="fas fa-arrow-up"></i></button>
+
+    <!-- CART DRAWER -->
+    <div class="backdrop" id="backdrop"></div>
+    <div class="cart" id="cart">
+        <div class="cart-head">
+            <h2>Your Bag</h2>
+            <button id="closeCartBtn" style="font-size:30px;">×</button>
+        </div>
+        <div id="cartItems">Your bag is empty.</div>
+        <div class="cart-bottom">
+            <b><span>Subtotal</span><span id="subtotal">GH₵ 0.00</span></b>
+            <button class="paystack-btn" id="paystackBtn">Checkout</button>
+            <button class="wa-order-btn" id="waOrderBtn">Order via WhatsApp</button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+
+    <!-- SMART BANNER FINDER -->
+    <script>
+    (function(){
+      var img = document.getElementById('bannerImg');
+      if(!img) return;
+      var saved = localStorage.getItem('ktimes_banner');
+      if(saved){ img.src = saved; return; }
+      var folders = ['images/banner/','images/','banner/'];
+      var names   = ['home-banner','Home-Banner','banner','Banner','home_banner'];
+      var exts    = ['.jpeg','.jpg','.png','.webp','.JPEG','.JPG','.PNG'];
+      var i = 0;
+      function tryNext(){
+        if(i >= folders.length*names.length*exts.length){ img.style.background='#111'; return; }
+        var f = folders[Math.floor(i/(names.length*exts.length))];
+        var n = names[Math.floor(i/exts.length)%names.length];
+        var e = exts[i%exts.length];
+        i++;
+        img.onerror = tryNext;
+        img.src = f + n + e;
+      }
+      tryNext();
+    })();
+    </script>
+
+    <div data-site-footer></div>
+    <script src="footer.js" defer></script>
+</body>
+</html>

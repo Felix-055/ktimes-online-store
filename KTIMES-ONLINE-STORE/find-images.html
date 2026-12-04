@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Find My Images</title>
+<style>
+body { font-family: Arial; padding: 20px; background: #111; color: #fff; }
+h1 { color: #D4AF37; }
+.result { padding: 10px; margin: 5px 0; border-radius: 5px; }
+.success { background: #1a4d1a; color: #2ecc71; }
+.fail { background: #4d1a1a; color: #e74c3c; }
+.path { font-size: 13px; font-family: monospace; }
+img { width: 60px; height: 80px; object-fit: cover; margin-left: 10px; vertical-align: middle; }
+</style>
+</head>
+<body>
+<h1>🔍 Finding Your Images...</h1>
+<p>This will try many different folder names and extensions to find your files.</p>
+<div id="results"></div>
+
+<script>
+var results = document.getElementById('results');
+var found = 0;
+
+// Try these folder variations
+var folders = [
+  'images/product/',
+  'images/products/',
+  'Images/product/',
+  'Images/products/',
+  'images/Product/',
+  'images/ProductS/'
+];
+
+// Try these file names (just the base name without extension)
+var fileNames = [
+  'short-sleeves',
+  'plain-tshirt',
+  'vintage-shirt',
+  'quarter-zip'
+];
+
+// Try these extensions
+var extensions = ['.jpg', '.jpeg', '.png', '.webp', '.JPG', '.JPEG', '.PNG', '.WEBP'];
+
+// Test each combination
+folders.forEach(function(folder) {
+  fileNames.forEach(function(fileName) {
+    extensions.forEach(function(ext) {
+      var fullPath = folder + fileName + ext;
+      var img = new Image();
+      img.onload = function() {
+        found++;
+        var div = document.createElement('div');
+        div.className = 'result success';
+        div.innerHTML = '✅ FOUND: <span class="path">' + fullPath + '</span><img src="' + fullPath + '">';
+        results.appendChild(div);
+      };
+      img.onerror = function() {
+        // Don't show failures, only successes
+      };
+      img.src = fullPath;
+    });
+  });
+});
+
+// Show summary after 3 seconds
+setTimeout(function() {
+  if (found === 0) {
+    var div = document.createElement('div');
+    div.className = 'result fail';
+    div.innerHTML = '❌ No images found. Please check: <br>1. Are your images in a folder called "images"? <br>2. Is there a subfolder inside called "product" or "products"? <br>3. Do the file names match exactly (lowercase, with dashes)?';
+    results.appendChild(div);
+  } else {
+    var div = document.createElement('div');
+    div.className = 'result success';
+    div.innerHTML = '🎉 Found ' + found + ' image(s)! Use the paths shown above in your code.';
+    results.insertBefore(div, results.firstChild);
+  }
+}, 3000);
+</script>
+</body>
+</html>

@@ -1,0 +1,43 @@
+{
+  "firestore": {
+    "rules": "firestore.rules"
+  },
+  "hosting": {
+    "public": ".",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**",
+      "backend/**",
+      "KTIMES-ONLINE-STORE/**",
+      "scratch/**",
+      "package.json",
+      "package-lock.json",
+      "firestore.rules",
+      "index_copy.html",
+      "style_copy.css",
+      "scipt_copy.js",
+      "product.json"
+    ],
+    "headers": [
+      {
+        "source": "**",
+        "headers": [
+          {
+            "key": "Permissions-Policy",
+            "value": "camera=(self)"
+          }
+        ]
+      }
+    ],
+    "rewrites": [
+      {
+        "source": "/api/**",
+        "run": {
+          "serviceId": "ktimes-api",
+          "region": "europe-west1"
+        }
+      }
+    ]
+  }
+}

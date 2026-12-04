@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#000000">
+  <title>{% block title %}KTIMES COLLECTIONS{% endblock %}</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ["Montserrat", "Arial", "sans-serif"]
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+</head>
+<body class="min-h-screen bg-white font-sans text-black antialiased">
+  <div class="sticky top-0 z-50">
+    <div class="flex h-10 items-center justify-center gap-4 bg-black px-3 text-[10px] font-extrabold uppercase tracking-wider text-white sm:text-xs">
+      <span>Flash Sale: Up to 70% Off</span>
+      <span id="flashSaleCountdown" class="tabular-nums text-red-400">24h 00m 00s</span>
+      <a href="{{ url_for('index') }}" class="hidden underline underline-offset-4 sm:inline">Shop Deals</a>
+    </div>
+
+    <header class="border-b border-neutral-200 bg-white">
+      <nav class="mx-auto flex max-w-[1440px] items-center justify-between px-4 py-4 lg:px-8" aria-label="Primary navigation">
+        <button type="button" class="text-xl lg:hidden" aria-label="Open menu">
+          <i class="fas fa-bars"></i>
+        </button>
+        <a href="{{ url_for('index') }}" class="text-center">
+          <span class="block text-2xl font-black leading-none tracking-[0.18em] sm:text-3xl">KTIMES</span>
+          <span class="block mt-1 text-[8px] font-bold uppercase tracking-[0.45em] text-neutral-500">Collections</span>
+        </a>
+        <ul class="hidden items-center gap-5 lg:flex">
+          {% for label, endpoint in nav_categories %}
+            <li>
+              <a href="{{ url_for(endpoint) }}" class="text-xs font-extrabold uppercase tracking-[0.12em] hover:border-b-2 hover:border-black">
+                {{ label }}
+              </a>
+            </li>
+          {% endfor %}
+        </ul>
+        <div class="flex items-center gap-3 text-lg">
+          <button type="button" aria-label="Search"><i class="fas fa-search"></i></button>
+          <button type="button" aria-label="Account"><i class="far fa-user"></i></button>
+          <button type="button" aria-label="Shopping bag" class="relative">
+            <i class="fas fa-bag-shopping"></i>
+            <span class="absolute -right-2 -top-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-black px-1 text-[8px] text-white">0</span>
+          </button>
+        </div>
+      </nav>
+    </header>
+  </div>
+
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+
+  {% include "footer.html" %}
+
+  <script>
+    (() => {
+      let remaining = 24 * 60 * 60;
+      const countdown = document.getElementById("flashSaleCountdown");
+      setInterval(() => {
+        remaining = remaining > 0 ? remaining - 1 : 24 * 60 * 60;
+        const hours = Math.floor(remaining / 3600);
+        const minutes = Math.floor((remaining % 3600) / 60);
+        const seconds = remaining % 60;
+        countdown.textContent = `${String(hours).padStart(2, "0")}h ${String(minutes).padStart(2, "0")}m ${String(seconds).padStart(2, "0")}s`;
+      }, 1000);
+
+      const scrollTop = document.querySelector("[data-scroll-top]");
+      if (scrollTop) scrollTop.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+
+      const signupForm = document.querySelector("[data-footer-signup]");
+      if (signupForm) signupForm.addEventListener("submit", event => {
+        event.preventDefault();
+        const status = signupForm.querySelector("[data-footer-status]");
+        if (status) status.textContent = "Thanks for your interest in KTIMES updates.";
+        signupForm.reset();
+      });
+    })();
+  </script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

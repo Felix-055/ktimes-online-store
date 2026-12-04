@@ -1,0 +1,114 @@
+[
+  {
+    "id": 1,
+    "name": "Quality Design T-Shirt",
+    "category": "mens-shirts",
+    "price": 200,
+    "image": "images/products/quality-tshirt.jpg",
+    "negotiable": true
+  },
+  {
+    "id": 2,
+    "name": "Baggy Jeans",
+    "category": "mens-jeans",
+    "price": 250,
+    "image": "images/products/baggy-jeans.jpg",
+    "negotiable": true
+  },
+  {
+    "id": 3,
+    "name": "Heavy Joggers",
+    "category": "mens-joggers",
+    "price": 180,
+    "image": "images/products/heavy-joggers.jpg",
+    "negotiable": true
+  },
+  {
+    "id": 4,
+    "name": "Quality Sneakers",
+    "category": "sneakers",
+    "price": 450,
+    "image": "images/products/quality-sneakers.jpg",
+    "negotiable": true
+  },
+  {
+    "id": 5,
+    "name": "Plain T-Shirts",
+    "category": "mens-shirts",
+    "price": 150,
+    "image": "images/products/plain-tshirts.jpg",
+    "negotiable": true
+  },
+  {
+    "id": 6,
+    "name": "Vintage Official Shirt",
+    "category": "mens-shirts",
+    "price": 150,
+    "image": "images/products/vintage-shirt.jpg",
+    "negotiable": true
+  },
+  {
+    "id": 7,
+    "name": "Birkenstock Classic",
+    "category": "birkenstock",
+    "price": 450,
+    "image": "images/products/birkenstock.jpg",
+    "negotiable": true
+  },
+  {
+    "id": 8,
+    "name": "Colazac Top",
+    "category": "mens-shirts",
+    "price": 350,
+    "image": "images/products/colazac-top.jpg",
+    "negotiable": true
+  },
+  {
+    "id": 9,
+    "name": "Galaxy Print T-Shirt",
+    "category": "mens-shirts",
+    "price": 250,
+    "image": "images/products/galaxy-shirt.jpg",
+    "negotiable": true
+  },
+  {
+    "id": 10,
+    "name": "Women's Elegant Dress",
+    "category": "womens-dresses",
+    "price": 200,
+    "image": "images/products/womens-dress.jpg",
+    "negotiable": true
+  },
+  {
+    "id": 11,
+    "name": "Women's Handbag",
+    "category": "womens-bags",
+    "price": 200,
+    "image": "images/products/womens-bag.jpg",
+    "negotiable": true
+  },
+  {
+    "id": 12,
+    "name": "Women's Comfort Slippers",
+    "category": "womens-slippers",
+    "price": 150,
+    "image": "images/products/womens-slippers.jpg",
+    "negotiable": true
+  },
+  {
+    "id": 13,
+    "name": "Men's Boxers",
+    "category": "mens-underwear",
+    "price": 100,
+    "image": "images/products/mens-boxers.jpg",
+    "negotiable": true
+  },
+  {
+    "id": 14,
+    "name": "Men's Singlet",
+    "category": "mens-underwear",
+    "price": 80,
+    "image": "images/products/mens-singlet.jpg",
+    "negotiable": true
+  }
+]

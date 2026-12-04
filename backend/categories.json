@@ -1,0 +1,148 @@
+{
+  "categories": [
+    {
+      "slug": "mens-shirts",
+      "name": "Men's shirts",
+      "subcategories": [
+        {
+          "slug": "tops",
+          "name": "Tops"
+        },
+        {
+          "slug": "plain-tee",
+          "name": "plain Tee"
+        }
+      ]
+    },
+    {
+      "slug": "mens-jeans",
+      "name": "Men's jeans",
+      "subcategories": [
+        {
+          "slug": "pants",
+          "name": "Pants"
+        }
+      ]
+    },
+    {
+      "slug": "mens-joggers",
+      "name": "Men's joggers",
+      "subcategories": [
+        {
+          "slug": "pants",
+          "name": "Pants"
+        }
+      ]
+    },
+    {
+      "slug": "mens-caps",
+      "name": "Men's caps",
+      "subcategories": [
+        {
+          "slug": "accessories",
+          "name": "Accessories"
+        }
+      ]
+    },
+    {
+      "slug": "sneakers",
+      "name": "Sneakers",
+      "subcategories": [
+        {
+          "slug": "shoes",
+          "name": "Shoes"
+        }
+      ]
+    },
+    {
+      "slug": "birkenstock",
+      "name": "Birkenstock",
+      "subcategories": [
+        {
+          "slug": "shoes",
+          "name": "Shoes"
+        }
+      ]
+    },
+    {
+      "slug": "womens-dresses",
+      "name": "Women's dresses",
+      "subcategories": [
+        {
+          "slug": "dresses",
+          "name": "Dresses"
+        }
+      ]
+    },
+    {
+      "slug": "womens-bags",
+      "name": "Women's bags",
+      "subcategories": [
+        {
+          "slug": "accessories",
+          "name": "Accessories"
+        }
+      ]
+    },
+    {
+      "slug": "womens-slippers",
+      "name": "Women's slippers",
+      "subcategories": [
+        {
+          "slug": "shoes",
+          "name": "Shoes"
+        }
+      ]
+    },
+    {
+      "slug": "mens-watches",
+      "name": "Men's watches",
+      "subcategories": [
+        {
+          "slug": "accessories",
+          "name": "Accessories"
+        }
+      ]
+    },
+    {
+      "slug": "mens-underwear",
+      "name": "Men's underwear",
+      "subcategories": [
+        {
+          "slug": "tops",
+          "name": "Tops"
+        }
+      ]
+    }
+  ],
+  "types": [
+    {
+      "slug": "clothing",
+      "name": "Clothing"
+    },
+    {
+      "slug": "pants",
+      "name": "Pants"
+    },
+    {
+      "slug": "accessory",
+      "name": "Accessory"
+    },
+    {
+      "slug": "shoe",
+      "name": "Shoe"
+    },
+    {
+      "slug": "dress",
+      "name": "Dress"
+    },
+    {
+      "slug": "men-and-women-slippers",
+      "name": "Men and  Women slippers"
+    },
+    {
+      "slug": "adidas-samba",
+      "name": "Adidas Samba"
+    }
+  ]
+}
