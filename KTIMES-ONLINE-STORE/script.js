@@ -10,12 +10,9 @@ let authStateVersion = 0;
 // ============================================================
 // CONFIG
 // ============================================================
-const isFileOrigin = window.location.protocol === 'file:' || !window.location.hostname;
-const isLocalApiHost = isFileOrigin || ['localhost', '127.0.0.1'].includes(window.location.hostname);
-const API_BASE_URL = window.KTIMES_API_BASE_URL ||
-  (isLocalApiHost
-    ? `http://${window.location.hostname && window.location.hostname !== 'null' ? window.location.hostname : 'localhost'}:5000`
-    : window.location.origin);
+// ALWAYS connect to the live production backend on Render
+const API_BASE_URL = 'https://api.ktimescollections.com';
+
 const CONFIG = {
   wa: "233557584205", // WhatsApp +233557584205
   api: API_BASE_URL,
