@@ -334,7 +334,7 @@ function createProductCard(p) {
       <button class="p-wish ${isWish ? 'active' : ''}" onclick="event.stopPropagation(); toggleWishlist(${p.id}, this)" title="Save item" aria-label="Save to wishlist">
         <i class="${isWish ? 'fas fa-heart' : 'far fa-heart'}" style="${isWish ? 'color:var(--bf-red);' : ''}"></i>
       </button>
-      <img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.name)}" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1523381210434-271e8be1f52b?w=600&q=80'">
+      <img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.name)}" loading="lazy" decoding="async" onerror="this.src='https://images.unsplash.com/photo-1523381210434-271e8be1f52b?w=600&q=80'">
       <div class="p-card-overlay">
         <button class="quick-view-btn" onclick="event.stopPropagation(); openProductModal(${p.id});">
           <i class="fas fa-sliders-h"></i> SELECT OPTIONS
@@ -848,13 +848,19 @@ function removeCartItem(cartItemId) {
 function openCart() {
   const cart = document.getElementById('cart');
   const backdrop = document.getElementById('backdrop');
-  if (cart) cart.classList.add('active');
+  if (cart) {
+    cart.classList.add('active');
+    document.body.classList.add('cart-open');
+  }
   if (backdrop) backdrop.classList.add('active');
 }
 function closeCart() {
   const cart = document.getElementById('cart');
   const backdrop = document.getElementById('backdrop');
-  if (cart) cart.classList.remove('active');
+  if (cart) {
+    cart.classList.remove('active');
+    document.body.classList.remove('cart-open');
+  }
   if (backdrop) backdrop.classList.remove('active');
 }
 
@@ -2255,67 +2261,105 @@ const LANDSCAPE_CLIPS = {
   home: [
     'videohero/coverr-man-buying-a-jacket-7159-1080p.mp4',
     'videohero/11284-229221013_medium.mp4',
-    'videohero/515b99298978de43fcb2207476994345.mp4',
-    'videohero/5704808-uhd_4096_2160_24fps.mp4',
-    'videohero/5979222-uhd_3840_2160_25fps.mp4',
-    'videohero/6649983-uhd_4096_2160_25fps.mp4'
+    'videohero/515b99298978de43fcb2207476994345.mp4'
   ],
   blackfriday: [
     'videohero/11284-229221013_medium.mp4',
     'videohero/coverr-man-buying-a-jacket-7159-1080p.mp4',
-    'videohero/8798371-uhd_2160_4096_25fps.mp4',
-    'videohero/6322765-uhd_2160_4096_30fps.mp4',
-    'videohero/6764158-uhd_2160_3840_25fps.mp4',
-    'videohero/6770054-uhd_2160_3840_25fps.mp4'
+    'videohero/515b99298978de43fcb2207476994345.mp4'
   ]
 };
 
+const MOBILE_LANDSCAPE_CLIPS = {
+  home: ['videohero/11284-229221013_medium.mp4'],
+  blackfriday: ['videohero/515b99298978de43fcb2207476994345.mp4']
+};
+
 function startLandscapePlaylists() {
-  playClipList(document.getElementById('homeHeroVideo'), LANDSCAPE_CLIPS.home);
-  playClipList(document.getElementById('bfHeroVideo'), LANDSCAPE_CLIPS.blackfriday);
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  const isMobileOrDataSaver = window.matchMedia('(max-width: 760px)').matches ||
+    Boolean(navigator.connection && navigator.connection.saveData);
+  const clips = isMobileOrDataSaver ? MOBILE_LANDSCAPE_CLIPS : LANDSCAPE_CLIPS;
+  playClipList(document.getElementById('homeHeroVideo'), clips.home, isMobileOrDataSaver);
+  playClipList(document.getElementById('bfHeroVideo'), clips.blackfriday, isMobileOrDataSaver);
 }
 
-function playClipList(video, clips) {
+function playClipList(video, clips, loopSingleClip) {
   if (!video || !clips || !clips.length) return;
   let index = Math.floor(Math.random() * clips.length);
-  let clipTimer = null;
   let failures = 0;
-  video.classList.remove('loop');
-  video.loop = false;
+  let started = false;
+  let isVisible = false;
+  let observer = null;
+  video.preload = 'none';
+  video.loop = loopSingleClip;
 
-  const load = () => {
-    index = (index + 1) % clips.length;
+  const play = () => {
+    if (document.hidden || !isVisible) return;
+    const playPromise = video.play();
+    if (playPromise) {
+      playPromise.catch(error => {
+        if (error.name !== 'NotAllowedError' && error.name !== 'AbortError') {
+          console.warn('Unable to play a storefront video.', error);
+        }
+      });
+    }
+  };
+
+  const loadCurrentClip = () => {
     video.src = clips[index];
     video.load();
-    const playPromise = video.play();
-    if (playPromise) playPromise.catch(() => {});
+    play();
+  };
+
+  const start = () => {
+    if (!started) {
+      started = true;
+      loadCurrentClip();
+    } else {
+      play();
+    }
   };
 
   const advance = () => {
-    if (!document.hidden) load();
+    if (loopSingleClip || document.hidden || !isVisible) return;
+    index = (index + 1) % clips.length;
+    loadCurrentClip();
+  };
+
+  const onVideoError = () => {
+    failures += 1;
+    if (loopSingleClip || failures >= clips.length) return;
+    advance();
+  };
+
+  const onVisibilityChange = () => {
+    if (document.hidden) {
+      video.pause();
+    } else if (isVisible && started) {
+      play();
+    }
   };
 
   video.addEventListener('ended', advance);
-  video.addEventListener('error', () => {
-    failures += 1;
-    if (failures > clips.length) return;
-    load();
-  });
+  video.addEventListener('error', onVideoError);
+  document.addEventListener('visibilitychange', onVisibilityChange);
 
-  video.src = clips[index];
-  video.load();
-  const playPromise = video.play();
-  if (playPromise) playPromise.catch(() => {});
-
-  clipTimer = window.setInterval(advance, 12000);
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden) {
-      window.clearInterval(clipTimer);
-      clipTimer = null;
-    } else if (!clipTimer) {
-      clipTimer = window.setInterval(advance, 12000);
-    }
-  });
+  if ('IntersectionObserver' in window) {
+    observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.target !== video) return;
+        isVisible = entry.isIntersecting;
+        if (isVisible) start();
+        else video.pause();
+      });
+    }, { rootMargin: '120px', threshold: 0.1 });
+    observer.observe(video);
+  } else {
+    isVisible = true;
+    start();
+  }
 }
 
 const VISUAL_SEARCH_MAX_FILE_SIZE = 12 * 1024 * 1024;

@@ -54,15 +54,6 @@
 </head>
 <body>
 
-<!-- ========== TOP ANNOUNCEMENT BAR ========== -->
-<div class="top-bar">
-  <div class="top-bar-inner">
-    <span><strong>🔥 BLACK FRIDAY DEALS</strong><span class="top-bar-detail"> — UP TO 70% OFF SITEWIDE · PRICES AS MARKED</span></span>
-    <span class="countdown" id="countdown">14h:42m:19s</span>
-    <a class="shop-now" onclick="openCategoryPage('all')">SHOP ALL DEALS ›</a>
-  </div>
-</div>
-
 <!-- ========== MAIN NAVBAR ========== -->
 <nav class="main-nav" id="mainNav">
   <div class="nav-row-1">
@@ -201,6 +192,15 @@
   </div>
 </nav>
 
+<!-- ========== TOP ANNOUNCEMENT BAR ========== -->
+<div class="top-bar">
+  <div class="top-bar-inner">
+    <span><strong>🔥 BLACK FRIDAY DEALS</strong><span class="top-bar-detail"> — UP TO 70% OFF SITEWIDE · PRICES AS MARKED</span></span>
+    <span class="countdown" id="countdown">14h:42m:19s</span>
+    <a class="shop-now" onclick="openCategoryPage('all')">SHOP ALL DEALS ›</a>
+  </div>
+</div>
+
 <!-- ========== MOBILE NAV DRAWER ========== -->
 <div class="mobile-nav-backdrop" id="mobileNavBackdrop" onclick="closeMobileNav()"></div>
 <div class="mobile-nav-drawer" id="mobileNavDrawer">
@@ -249,7 +249,7 @@
 
   <!-- HERO BANNER (Fashion Video Background) -->
   <section class="hero">
-    <video id="homeHeroVideo" class="hero-video" autoplay muted playsinline preload="auto" aria-label="KTIMES fashion collection in motion"></video>
+    <video id="homeHeroVideo" class="hero-video" autoplay muted playsinline webkit-playsinline preload="none" poster="editorial/mirror-landscape.jpg" aria-label="KTIMES fashion collection in motion"></video>
     <div class="hero-overlay">
       <span class="hero-small">UP TO 70% OFF</span>
       <h1 class="hero-title">KTIMES EXCLUSIVE<br>STREETWEAR DROP</h1>
@@ -260,7 +260,7 @@
   <!-- MEET ME IN GHANA -->
   <section class="meet-landscape-section" id="meetGhanaSection">
     <div class="meet-landscape-wrapper">
-      <img src="editorial/mirror-landscape.jpg" alt="Meet Me in Ghana" class="meet-landscape-img" onerror="this.src='editorial/mirror.jpg'">
+      <img src="editorial/mirror-landscape.jpg" alt="Meet Me in Ghana" class="meet-landscape-img" loading="lazy" decoding="async" onerror="this.src='editorial/mirror.jpg'">
     </div>
     <div class="meet-caption-bar">
       <h2 class="meet-bar-title" onclick="openCategoryPage('all')">MEET ME IN GHANA</h2>
@@ -269,7 +269,7 @@
   </section>
 
   <section class="bf-vibes" id="blackFridayVibes">
-    <video id="bfHeroVideo" class="bf-vibes-video" autoplay muted playsinline preload="auto" aria-label="Black Friday streetwear video showcase"></video>
+    <video id="bfHeroVideo" class="bf-vibes-video" autoplay muted playsinline webkit-playsinline preload="none" poster="editorial/backshot.jpg" aria-label="Black Friday streetwear video showcase"></video>
     <div class="bf-vibes-overlay">
       <h2>BLACK FRIDAY DEALS</h2>
       <p>Up to 70% off. Prices as marked.</p>
@@ -301,25 +301,25 @@
     <div class="trend-grid">
       <div class="trend-card" onclick="openCategoryPage('mens-shirts')">
         <div class="trend-img">
-          <img src="editorial/backshot.jpg" onerror="this.src='https://images.unsplash.com/photo-1552374196-1ab2a1c593e8?w=600&q=80'" alt="Streetwear Edit">
+          <img src="editorial/backshot.jpg" loading="lazy" decoding="async" onerror="this.src='https://images.unsplash.com/photo-1552374196-1ab2a1c593e8?w=600&q=80'" alt="Streetwear Edit">
         </div>
         <div class="trend-caption">Streetwear Capsule <i class="fas fa-chevron-right"></i></div>
       </div>
       <div class="trend-card" onclick="openCategoryPage('all')">
         <div class="trend-img">
-          <img src="editorial/mirror.jpg" onerror="this.src='https://images.unsplash.com/photo-1516826957135-700dedea698c?w=600&q=80'" alt="Mirror Looks">
+          <img src="editorial/mirror.jpg" loading="lazy" decoding="async" onerror="this.src='https://images.unsplash.com/photo-1516826957135-700dedea698c?w=600&q=80'" alt="Mirror Looks">
         </div>
         <div class="trend-caption">Accra Mirror Looks <i class="fas fa-chevron-right"></i></div>
       </div>
       <div class="trend-card" onclick="openCategoryPage('womens-dresses')">
         <div class="trend-img">
-          <img src="images/product/womens-dresses.jpg" onerror="this.src='https://images.unsplash.com/photo-1539008835657-9e8e9680c956?w=600&q=80'" alt="Women's Curve Dress">
+          <img src="images/product/womens-dresses.jpg" loading="lazy" decoding="async" onerror="this.src='https://images.unsplash.com/photo-1539008835657-9e8e9680c956?w=600&q=80'" alt="Women's Curve Dress">
         </div>
         <div class="trend-caption">Viral Sculpt Dresses <i class="fas fa-chevron-right"></i></div>
       </div>
       <div class="trend-card" onclick="openCategoryPage('sneakers')">
         <div class="trend-img">
-          <img src="images/product/quality-sneakers.jpg" onerror="this.src='https://images.unsplash.com/photo-1549298916-b41d501d3772?w=600&q=80'" alt="Sneaker Culture">
+          <img src="images/product/quality-sneakers.jpg" loading="lazy" decoding="async" onerror="this.src='https://images.unsplash.com/photo-1549298916-b41d501d3772?w=600&q=80'" alt="Sneaker Culture">
         </div>
         <div class="trend-caption">Sneaker Culture <i class="fas fa-chevron-right"></i></div>
       </div>
@@ -334,27 +334,27 @@
     </div>
     <div class="brand-grid">
       <div class="brand-card" onclick="openCategoryPage('mens-shirts')">
-        <img src="editorial/backshot.jpg" onerror="this.src='https://images.unsplash.com/photo-1552374196-1ab2a1c593e8?w=600&q=80'" alt="KTIMES Men">
+        <img src="editorial/backshot.jpg" loading="lazy" decoding="async" onerror="this.src='https://images.unsplash.com/photo-1552374196-1ab2a1c593e8?w=600&q=80'" alt="KTIMES Men">
         <span class="brand-name">KTIMES <b>MEN</b></span>
       </div>
       <div class="brand-card" onclick="openCategoryPage('womens-dresses')">
-        <img src="images/brand/ktimes-women.jpg" onerror="this.src='images/ktimes-women.jpg'" alt="KTIMES Women Collection">
+        <img src="images/brand/ktimes-women.jpg" loading="lazy" decoding="async" onerror="this.src='images/ktimes-women.jpg'" alt="KTIMES Women Collection">
         <span class="brand-name">KTIMES <b>WOMEN</b></span>
       </div>
       <div class="brand-card" onclick="openCategoryPage('mens-joggers')">
-        <img src="images/product/heavy-joggers.jpg" onerror="this.src='https://images.unsplash.com/photo-1556905055-8f3581758f72?w=600&q=80'" alt="KTIMES Curve">
+        <img src="images/product/heavy-joggers.jpg" loading="lazy" decoding="async" onerror="this.src='https://images.unsplash.com/photo-1556905055-8f3581758f72?w=600&q=80'" alt="KTIMES Curve">
         <span class="brand-name">KTIMES <b>COZY</b></span>
       </div>
       <div class="brand-card" onclick="openCategoryPage('sneakers')">
-        <img src="images/product/quality-sneakers.jpg" onerror="this.src='https://images.unsplash.com/photo-1549298916-b41d501d3772?w=600&q=80'" alt="KTIMES Footwear">
+        <img src="images/product/quality-sneakers.jpg" loading="lazy" decoding="async" onerror="this.src='https://images.unsplash.com/photo-1549298916-b41d501d3772?w=600&q=80'" alt="KTIMES Footwear">
         <span class="brand-name">KTIMES <b>KICKS</b></span>
       </div>
       <div class="brand-card" onclick="openCategoryPage('mens-jeans')">
-        <img src="images/product/baggy-jeans.jpg" onerror="this.src='https://images.unsplash.com/photo-1541099649105-f69ad21f3246?w=600&q=80'" alt="KTIMES Denim">
+        <img src="images/product/baggy-jeans.jpg" loading="lazy" decoding="async" onerror="this.src='https://images.unsplash.com/photo-1541099649105-f69ad21f3246?w=600&q=80'" alt="KTIMES Denim">
         <span class="brand-name">KTIMES <b>DENIM</b></span>
       </div>
       <div class="brand-card" onclick="openCategoryPage('mens-watches')">
-        <img src="images/product/mens-watch.jpg" onerror="this.src='https://images.unsplash.com/photo-1523170335258-f5ed11844a49?w=600&q=80'" alt="KTIMES Luxe">
+        <img src="images/product/mens-watch.jpg" loading="lazy" decoding="async" onerror="this.src='https://images.unsplash.com/photo-1523170335258-f5ed11844a49?w=600&q=80'" alt="KTIMES Luxe">
         <span class="brand-name">KTIMES <b>LUXE</b></span>
       </div>
     </div>
@@ -455,7 +455,7 @@
           <h2 id="sneakerFeatureTitle">DOPE: THE SNEAKER EDIT</h2>
           <p>Watch the drop, then shop every sneaker currently in stock below.</p>
         </div>
-        <video class="sneaker-feature-video" controls playsinline preload="metadata" poster="images/product/quality-sneakers.jpg" aria-label="DOPE sneaker collection video">
+        <video class="sneaker-feature-video" controls playsinline webkit-playsinline preload="metadata" poster="images/product/quality-sneakers.jpg" aria-label="DOPE sneaker collection video">
           <source src="DEM/DOPE.mp4" type="video/mp4">
           Your browser does not support HTML video.
         </video>
@@ -704,7 +704,7 @@
   <main class="about-page-main">
     <section class="about-hero" aria-labelledby="aboutHeroTitle">
       <div class="about-hero-media" aria-hidden="true">
-        <video class="about-hero-film" src="about/we%20dey%20for%20you.mp4" autoplay muted loop playsinline preload="auto"></video>
+        <video class="about-hero-film" src="about/we%20dey%20for%20you.mp4" autoplay muted loop playsinline webkit-playsinline preload="none"></video>
       </div>
       <div class="about-hero-shade"></div>
       <div class="about-hero-copy">
@@ -751,22 +751,22 @@
       </div>
       <div class="about-story-grid">
         <article class="about-story-card">
-          <video src="about/6322765-uhd_2160_4096_30fps.mp4" controls muted loop playsinline preload="none" aria-label="KTIMES story film: style in motion"></video>
+          <video src="about/6322765-uhd_2160_4096_30fps.mp4" controls muted loop playsinline webkit-playsinline preload="none" aria-label="KTIMES story film: style in motion"></video>
           <h3>STYLE IN MOTION</h3>
           <p>Make room for the pieces that move with you.</p>
         </article>
         <article class="about-story-card">
-          <video src="about/6764158-uhd_2160_3840_25fps.mp4" controls muted loop playsinline preload="none" aria-label="KTIMES story film: everyday expression"></video>
+          <video src="about/6764158-uhd_2160_3840_25fps.mp4" controls muted loop playsinline webkit-playsinline preload="none" aria-label="KTIMES story film: everyday expression"></video>
           <h3>EVERYDAY EXPRESSION</h3>
           <p>Your everyday look can still say something.</p>
         </article>
         <article class="about-story-card">
-          <video src="about/6770054-uhd_2160_3840_25fps.mp4" controls muted loop playsinline preload="none" aria-label="KTIMES story film: confidence your way"></video>
+          <video src="about/6770054-uhd_2160_3840_25fps.mp4" controls muted loop playsinline webkit-playsinline preload="none" aria-label="KTIMES story film: confidence your way"></video>
           <h3>CONFIDENCE, YOUR WAY</h3>
           <p>Wear what feels true to you.</p>
         </article>
         <article class="about-story-card">
-          <video src="about/9558208-uhd_2160_4096_25fps.mp4" controls muted loop playsinline preload="none" aria-label="KTIMES story film: make it your own"></video>
+          <video src="about/9558208-uhd_2160_4096_25fps.mp4" controls muted loop playsinline webkit-playsinline preload="none" aria-label="KTIMES story film: make it your own"></video>
           <h3>MAKE IT YOURS</h3>
           <p>Personal style has no single definition.</p>
         </article>
@@ -840,7 +840,7 @@
       </div>
     </div>
     <div class="visual-search-camera-frame">
-      <video id="visualSearchVideo" autoplay playsinline muted></video>
+      <video id="visualSearchVideo" autoplay playsinline webkit-playsinline muted></video>
       <img id="visualSearchCapturedPreview" class="visual-search-captured-preview" alt="Captured photo preview" hidden>
     </div>
     <div class="visual-search-panel-actions">
