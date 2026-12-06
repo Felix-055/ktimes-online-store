@@ -1,0 +1,26 @@
+{
+  "name": "air-quality-portal-frontend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Annual Air Quality Recording & Reporting Portal — Next.js (App Router) + Tailwind CSS frontend with Paystack Inline checkout.",
+  "scripts": {
+    "dev": "next dev -H 0.0.0.0 -p 3000",
+    "build": "next build",
+    "start": "next start -H 0.0.0.0 -p 3000"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": ["nextjs", "react", "tailwindcss", "paystack", "air-quality"],
+  "license": "ISC",
+  "dependencies": {
+    "@paystack/inline-js": "^2.28.4",
+    "next": "^15.5.4",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.1.11",
+    "tailwindcss": "^4.1.11"
+  }
+}

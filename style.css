@@ -5889,3 +5889,376 @@ footer.fn-footer, footer {
     height: 104px;
   }
 }
+/* ============================================================
+   MOBILE POLISH — ktimescollections mobile appearance
+   Scoped overrides ONLY under 768px / 480px. Desktop unchanged.
+   Fixes: 2-col product grid, footer stacking, 16px inputs
+   (stops iOS auto-zoom), 44px+ touch targets, tighter section
+   padding, safe-area insets, and horizontal-overflow guards.
+   ============================================================ */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  -webkit-tap-highlight-color: rgba(0, 0, 0, 0.08);
+  overscroll-behavior-y: auto;
+}
+
+img,
+iframe,
+embed,
+object {
+  max-width: 100%;
+}
+
+@media (max-width: 768px) {
+  /* --- Header / nav touch targets --- */
+  .nav-row-1 {
+    padding: 10px 16px;
+    gap: 12px;
+  }
+
+  .mobile-menu-btn {
+    min-width: 44px;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px;
+  }
+
+  .nav-icons button,
+  .nav-icons a {
+    min-width: 44px;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .nav-search {
+    width: min(100%, 220px);
+    padding: 8px 14px;
+  }
+
+  /* --- Mobile drawer: fit small phones + safe area --- */
+  .mobile-nav-drawer {
+    width: min(88vw, 340px);
+    left: -340px;
+    height: 100dvh;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  .mobile-nav-drawer.active {
+    transform: translateX(min(88vw, 340px));
+  }
+
+  .mobile-nav-links a {
+    min-height: 48px;
+    padding: 14px;
+  }
+
+  .mobile-nav-close {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  /* --- Hero: fit phone viewport (svh accounts for mobile browser chrome) --- */
+  .hero {
+    height: clamp(360px, 72svh, 600px);
+  }
+
+  .hero-overlay {
+    padding: 28px 20px calc(28px + env(safe-area-inset-bottom));
+  }
+
+  .hero-title {
+    font-size: clamp(32px, 9vw, 52px);
+    margin-bottom: 16px;
+  }
+
+  .hero-link {
+    min-height: 48px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 14px 28px;
+  }
+
+  /* --- Sections: reclaim the 40px desktop side padding --- */
+  .brand-section,
+  .trend-report,
+  .latest-section {
+    padding: 28px 16px 36px;
+  }
+
+  .lookbook {
+    padding: 10px 16px 20px;
+  }
+
+  .bf-vibes {
+    width: calc(100% - 32px);
+    min-height: 320px;
+  }
+
+  .bf-vibes-overlay {
+    padding: 24px 20px calc(24px + env(safe-area-inset-bottom));
+  }
+
+  .section-heading {
+    font-size: 19px;
+    margin-bottom: 18px;
+  }
+
+  /* --- Product grid: 2 columns on mobile (was 1 — very long scroll) --- */
+  .product-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .trend-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .p-card {
+    min-width: 0;
+  }
+
+  .p-name {
+    font-size: 13px;
+    line-height: 1.35;
+  }
+
+  .p-price {
+    font-size: 14px;
+  }
+
+  /* --- Filter pills: horizontally scrollable, thumb-friendly --- */
+  .pill-tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 4px;
+    margin-bottom: 20px;
+  }
+
+  .pill-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .pill {
+    flex: 0 0 auto;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    padding: 10px 20px;
+  }
+
+  /* --- Forms: 16px stops iOS auto-zoom; 48px targets --- */
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+
+  .mobile-search-wrap input {
+    font-size: 16px;
+  }
+
+  .mobile-search-wrap {
+    min-height: 48px;
+  }
+
+  button,
+  .btn-add-bag,
+  .hero-link {
+    min-height: 44px;
+  }
+
+  /* --- Footer: stack instead of squeezing 5 columns --- */
+  .fn-footer-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 28px 20px;
+  }
+
+  .fn-flist a {
+    display: inline-block;
+    padding: 6px 0;
+    min-height: 32px;
+  }
+
+  /* --- Tables (shipping / size guides): scroll instead of breaking layout --- */
+  table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* --- Cart: full-width sheet already handled at 760px; add safe area --- */
+  .cart {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+}
+
+@media (max-width: 480px) {
+  /* --- Small phones (360–400px): keep grids readable --- */
+  .product-grid {
+    gap: 10px;
+  }
+
+  .brand-grid {
+    gap: 8px;
+  }
+
+  .fn-footer-grid {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .hero-title {
+    font-size: clamp(30px, 10vw, 44px);
+  }
+
+  .hero-small {
+    font-size: 11px;
+    letter-spacing: 3px;
+  }
+
+  .nav-search {
+    display: none;
+  }
+
+  .top-bar {
+    font-size: 11px;
+    padding: 8px 12px;
+  }
+}
+
+/* ============================================================
+   MOBILE HEADER — Fashion Nova style (ktimescollections)
+   1) Top bar + navbar SCROLL with the page (no longer fixed)
+   2) Bag icon fully visible on mobile
+   3) Full-width search pill + camera icon, like the reference
+   ============================================================ */
+@media (max-width: 768px) {
+  /* 1) Everything scrolls — header is no longer pinned */
+  .top-bar {
+    position: static;
+  }
+
+  .main-nav {
+    position: static;
+    top: auto;
+  }
+
+  /* The old 150px top margin only existed to clear the fixed header */
+  .shop-layout {
+    margin-top: 16px;
+  }
+
+  /* 2) Logo row: logo left, icons right — bag always fully visible */
+  .nav-row-1 {
+    flex-wrap: wrap;
+    padding: 12px 16px 10px;
+    row-gap: 10px;
+  }
+
+  .logo {
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+
+  .logo-top {
+    font-size: clamp(20px, 6vw, 26px);
+    letter-spacing: 2px;
+  }
+
+  .logo-bottom {
+    font-size: 8px;
+    letter-spacing: 3px;
+  }
+
+  .nav-icons {
+    margin-left: auto;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+
+  .nav-icons .region {
+    display: none;
+  }
+
+  .cart-icon {
+    flex-shrink: 0;
+  }
+
+  /* 3) Search + camera: full-width pill on its own row (like the reference) */
+  .nav-search {
+    display: flex;
+    order: 10;
+    flex: 1 1 100%;
+    width: 100%;
+    min-height: 48px;
+    padding: 10px 16px;
+    background: #ffffff;
+    border: 1px solid #d9d9d9;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+  }
+
+  .nav-search input {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-size: 16px;
+  }
+
+  .visual-search-trigger {
+    min-width: 44px;
+    min-height: 44px;
+    margin-left: auto;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+
+  /* Category tabs row (WOMEN / PLUS+CURVE / MEN / ...) */
+  .nav-row-2 {
+    justify-content: flex-start;
+    gap: 18px;
+    padding: 10px 16px;
+    font-size: 13px;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  .nav-row-2::-webkit-scrollbar {
+    display: none;
+  }
+
+  .nav-row-2 a {
+    min-height: 36px;
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+  }
+}
+
+@media (max-width: 480px) {
+  /* Search must stay visible on small phones (overrides earlier hide rule) */
+  .nav-search {
+    display: flex;
+  }
+
+  .nav-icons {
+    gap: 0;
+  }
+
+  .nav-icons button,
+  .nav-icons a {
+    min-width: 40px;
+    min-height: 44px;
+  }
+}
