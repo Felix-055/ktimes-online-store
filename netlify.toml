@@ -5,13 +5,13 @@
   publish = "."
   command = ""
 
-# Proxy /api/** to the Cloud Run backend (ktimes-api, europe-west1),
-# the Netlify equivalent of the Firebase Hosting rewrite.
-# IMPORTANT: replace ktimes-api-REPLACE_ME.run.app with your real
-# Cloud Run URL (Google Cloud Console → Cloud Run → ktimes-api → URL)
-# before relying on products / login / Paystack checkout on Netlify.
+# Proxy /api/** to the Render backend (ktimes-api).
+# IMPORTANT: replace ktimes-api.onrender.com with your exact Render
+# service URL (Render dashboard → your service → copy the URL at the
+# top, e.g. https://ktimes-api-xxxx.onrender.com) before relying on
+# products / login / Paystack checkout on Netlify.
 [[redirects]]
   from = "/api/*"
-  to = "https://ktimes-api-REPLACE_ME.run.app/api/:splat"
+  to = "https://ktimes-api.onrender.com/api/:splat"
   status = 200
   force = true

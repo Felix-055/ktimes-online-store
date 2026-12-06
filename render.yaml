@@ -1,0 +1,46 @@
+# Render Blueprint for the KTIMES Collections API (backend/server.js).
+# Import at https://dashboard.render.com/blueprint
+# Or create the Web Service manually (see instructions in chat).
+# NOTE: Root Directory is the repo root (.) because the API serves
+# static files from the repo root and reads backend/products.json.
+services:
+  - type: web
+    name: ktimes-api
+    runtime: node
+    rootDir: .
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/products
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 10000
+      - key: JWT_SECRET
+        sync: false  # random value, at least 32 bytes — set in dashboard
+      - key: OTP_HASH_SECRET
+        sync: false
+      - key: FRONTEND_ORIGINS
+        value: https://ktimescollections.netlify.app,https://ktimescollections.com,https://www.ktimescollections.com
+      - key: PAYSTACK_CALLBACK_URL
+        value: https://ktimescollections.netlify.app
+      - key: PAYSTACK_PUBLIC_KEY
+        sync: false
+      - key: PAYSTACK_SECRET_KEY
+        sync: false
+      - key: PAYSTACK_WEBHOOK_SECRET
+        sync: false
+      - key: FIREBASE_PROJECT_ID
+        sync: false
+      - key: SMTP_HOST
+        value: smtp.gmail.com
+      - key: SMTP_PORT
+        value: 587
+      - key: SMTP_SECURE
+        value: "false"
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASS
+        sync: false
+      - key: SMTP_FROM
+        sync: false
