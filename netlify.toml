@@ -1,0 +1,17 @@
+# Netlify config for the KTIMES Collections static storefront.
+# Publish the repo root (index.html, product.html, style.css, script.js...).
+# No build step — this is a plain static site.
+[build]
+  publish = "."
+  command = ""
+
+# Proxy /api/** to the Cloud Run backend (ktimes-api, europe-west1),
+# the Netlify equivalent of the Firebase Hosting rewrite.
+# IMPORTANT: replace ktimes-api-REPLACE_ME.run.app with your real
+# Cloud Run URL (Google Cloud Console → Cloud Run → ktimes-api → URL)
+# before relying on products / login / Paystack checkout on Netlify.
+[[redirects]]
+  from = "/api/*"
+  to = "https://ktimes-api-REPLACE_ME.run.app/api/:splat"
+  status = 200
+  force = true
